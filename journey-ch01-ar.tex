@@ -1,0 +1,1129 @@
+% First detailed Arabic guide to the Lean-verified proof of the Riemann Hypothesis, Chapter 1 (Arabic). Compile with: xelatex journey-ch01-ar.tex (run twice)
+% Publication data (DOI, version, date, issues address). Edit them in ONE place: the file journey-meta.tex
+% next to this file. The lines below are only the defaults used when that file is missing.
+\InputIfFileExists{journey-meta.tex}{}{}
+\providecommand{\journeydoi}{10.5281/zenodo.24896994}
+\providecommand{\journeyversion}{1.0}
+\providecommand{\journeydate}{ديسمبر 2026}
+\providecommand{\journeyissues}{github.com/ali-witwit-math/rh-lean-guide-ar/issues}
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{booktabs,array,longtable}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage{titlesec}
+\usepackage{url}
+\usepackage{float}
+\usepackage{needspace}
+% Spacing (Ali, 5 Dec): about 1.5 line spacing, more space between paragraphs,
+% generous space around every display equation.
+\usepackage{setspace}
+\setstretch{1.35}
+\makeatletter
+\newcommand{\journeydisplayskips}{%
+  \abovedisplayskip=24pt plus 4pt minus 2pt \belowdisplayskip=24pt plus 4pt minus 2pt
+  \abovedisplayshortskip=20pt plus 4pt \belowdisplayshortskip=20pt plus 4pt}
+\g@addto@macro\normalsize{\journeydisplayskips}
+\g@addto@macro\small{\journeydisplayskips}
+\g@addto@macro\footnotesize{\journeydisplayskips}
+\makeatother
+\usepackage{fancyvrb}
+\fvset{baselinestretch=1}
+\jot=10pt
+
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmathfont{TeX Gyre Pagella Math}
+% Operator names (log, Re, mod) and \mathrm use Palatino, not the Arabic main font.
+\IfFileExists{../fonts/pala.ttf}{\setmathrm{pala.ttf}[Path=../fonts/,BoldFont=palab.ttf]}{\setmathrm{Palatino Linotype}}
+\usepackage[colorlinks,linkcolor=black,urlcolor=blue!50!black]{hyperref}
+\usepackage{polyglossia}
+\setmainlanguage[numerals=maghrib]{arabic}
+\setotherlanguage{english}
+% Fonts: the real Simplified Arabic (body bold) and Palatino Linotype, loaded from ../fonts/ next to
+% the chapters/ folder; if that folder is missing, the installed system fonts are used.
+% There is deliberately no other fallback. The font files are licensed: never commit or publish them.
+\IfFileExists{../fonts/simpbdo.ttf}{%
+  \setmainfont{simpbdo.ttf}[Path=../fonts/,Script=Arabic,BoldFont=simpbdo.ttf]
+  \newfontfamily\arabicfont{simpbdo.ttf}[Path=../fonts/,Script=Arabic,BoldFont=simpbdo.ttf]
+  \newfontfamily\englishfont{palab.ttf}[Path=../fonts/,BoldFont=palab.ttf,ItalicFont=palabi.ttf,BoldItalicFont=palabi.ttf]
+  \newfontfamily\enreg{pala.ttf}[Path=../fonts/,BoldFont=palab.ttf,ItalicFont=palai.ttf,BoldItalicFont=palabi.ttf]
+}{%
+  \setmainfont{Simplified Arabic}[Script=Arabic,UprightFont=* Bold,BoldFont=* Bold]
+  \newfontfamily\arabicfont{Simplified Arabic}[Script=Arabic,UprightFont=* Bold,BoldFont=* Bold]
+  \newfontfamily\englishfont{Palatino Linotype}[UprightFont=* Bold,ItalicFont=* Bold Italic]
+  \newfontfamily\enreg{Palatino Linotype}
+}
+\setmonofont{DejaVu Sans Mono}[Scale=0.8]
+% Simplified Arabic has its own brackets and bullet, so \LP and \RP are plain ( and ).
+\newcommand{\LP}{(}\newcommand{\RP}{)}\newcommand{\punctfont}{}
+\setlist[itemize]{label={\punctfont\textbullet}}
+
+% Layout: 12 pt bold body, no indent, headings 14 pt bold
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{22pt plus 3pt}
+\titleformat{\section}{\normalfont\fontsize{14}{20}\selectfont\bfseries}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalfont\fontsize{14}{20}\selectfont\bfseries}{\thesubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{26pt}{6pt}
+\titlespacing*{\subsection}{0pt}{18pt}{4pt}
+
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\en}[1]{\textenglish{#1}}
+\newcommand{\enp}[1]{\mbox{\LP{}\en{#1}\RP{}}}
+\newcommand{\code}[1]{\mbox{\textenglish{\texttt{\detokenize{#1}}}}}
+\DeclareUrlCommand\leanraw{\urlstyle{tt}\def\UrlBreaks{\do\_\do\.\do\/}}
+\newcommand{\lean}[1]{\textenglish{\leanraw{#1}}}
+\newcommand{\R}[1]{\textsuperscript{\textenglish{[R#1]}}}   % reference tag; table at the end
+
+\newtcolorbox{leancorner}{colback=black!5,colframe=black!45,boxrule=0.5pt,
+  title={ركن لين، وهو اختياري ويمكنك تخطّيه في القراءة الأولى},fonttitle=\small,fontupper=\small,
+  before upper={\setlength{\parskip}{13pt}}}
+\newtcolorbox{example}{breakable,colback=blue!4,colframe=blue!45!black,boxrule=0.5pt,title={مثال},fonttitle=\small}
+\newtcolorbox{bigidea}{colback=yellow!7,colframe=black!70,boxrule=0.6pt}
+\newtcolorbox{background}{colback=black!3,colframe=teal!55!black,boxrule=0.5pt,title={خلفية},fonttitle=\small,fontupper=\small}
+\newtcolorbox{interp}{colback=black!3,colframe=violet!60!black,boxrule=0.5pt,title={تفسير المؤلف},fonttitle=\small,fontupper=\small}
+
+% "You are here" map, drawn right to left; #1 = current chapter
+\newcommand{\journeymap}[1]{%
+\begin{center}\begin{tikzpicture}[x=1.12cm,font=\scriptsize]
+\draw[line width=2pt,black!25] (0,0) -- (12,0);
+\foreach \n/\lab in {0/الوجهة,1/عدّ الأعداد الأولية,2/الحدّ من جهة واحدة,3/الخطة,4/المسرح,5/الأرجوحة,6/القسمة بالضرب المركب,7/المبرهنة أ,8/المبرهنة ب,9/المبرهنة ج الجزء الأول,10/المبرهنة ج الجزء الثاني,11/المبرهنة ج الجزء الثالث,12/القمة}{%
+  \pgfmathsetmacro\xx{12-\n}
+  \ifnum\n=#1 \node[circle,fill=orange!85!black,text=white,minimum size=0.55cm,inner sep=0pt,font=\footnotesize] (c\n) at (\xx,0) {\n};
+  \else \node[circle,fill=white,draw=black!50,minimum size=0.45cm,inner sep=0pt] (c\n) at (\xx,0) {\n};\fi
+  \ifodd\n \node[below=2pt,align=center,text width=1.4cm] at (c\n.south) {\RL{\lab}};
+  \else \node[above=2pt,align=center,text width=1.4cm] at (c\n.north) {\RL{\lab}};\fi}
+\pgfmathsetmacro\yy{12-#1}
+\end{tikzpicture}\end{center}}
+
+\begin{document}
+\binoppenalty=10000 \relpenalty=10000 \emergencystretch=8em
+\newcommand{\srcnote}[1]{\par\medskip{\small\textbf{مصادر هذا القسم.}~#1\par}}
+
+%================= صفحة العنوان
+\begin{titlepage}
+\centering
+\vspace*{4cm}
+{\LARGE\bfseries أول دليل عربي مفصّل لبرهان فرضية ريمان\par}
+\vspace{0.5cm}
+{\LARGE\bfseries المتحقَّق منه بلغة لين\par}
+\vspace{1.4cm}
+{\Large الفصل الأول: عدّ الأعداد الأولية التي لا تنشطر\par}
+\vspace{3cm}
+{\Large \en{Ali F. Witwit}\par}
+\vspace{0.5cm}
+{\mbox{\LR{\en{ORCID: 0009-0001-4453-1941}}}\par}
+\vspace{0.3cm}
+{\mbox{\LR{\en{DOI: \journeydoi}}}\par}
+\vspace{0.3cm}
+{الإصدار~\mbox{\LR{\en{\journeyversion}}}\par}
+\vspace{0.3cm}
+{\journeydate\par}
+\end{titlepage}
+
+\journeymap{1}
+
+\section*{قبل أن نبدأ}
+
+الفصل صفر عرض الطبقة العليا من البرهان. الطبقة العليا لا تدرس الأصفار مباشرة. هي تبرهن حداً على عدٍّ للأعداد الأولية. الحد يقول إن العدّ لا يكبر أكثر من اللازم أبداً. والعبارة عن الأصفار تنتج من هذا الحد.
+
+هذا الفصل عن العدّ. وهو يغطي أربعة أشياء. هي ما الذي يُعدّ، والأوزان، والحجم المتوقع، والخطأ. ملف لين لكل هذا هو~\lean{src/New/Endgame/PrimeError.lean}~في المستودع. طوله~111~سطراً~\R{10}~فقط. وهذا الفصل يغطي كل تعريف وكل مبرهنة فيه.
+
+هذا الفصل أطول من الفصل صفر. كل فكرة تحتاج إلى التي قبلها. أول فكرة هي الأوزان~$\Lambda$~في القسم الأول. وآخر فكرة هي الأقطاب في القسم العاشر. بعد كل فكرة جديدة أمثلة صغيرة. يمكنك أن تتحقق منها باليد. تحقّق منها كلها. القلم والورق من الفصل صفر لازمان هنا أيضاً. والفكرة التي تتخطاها ستوقفك عند التي بعدها.
+
+الأفكار قديمة. أكثرها في كتاب أبوستول~\enp{Apostol}~في نظرية الأعداد التحليلية. كتب أخرى تشرح بعضها بطريقة مختلفة. وأقارن بين الكتب في تلك المواضع. دافنبورت~\enp{Davenport}~وغرانفيل~\enp{Granville}~للأعداد الأولية داخل صفوف البواقي. إيفانيتس~\enp{Iwaniec}~ولومباردو~\enp{Lombardo}~وتيتشمارش~\enp{Titchmarsh}~لدالة زيتا. كوكس~\enp{Cox}~للمربعات والانشطار. ومخطط روبنشتاين لطريقة استعمال برهان لين لهذه الأفكار. ويوجد أيضاً مخطط تفصيلي غير رسمي~\enp{blueprint}، مسودته مؤرخة في~24~نوفمبر~2026.~هو يصف تطوير لين الأصلي، وهو أطول بكثير. وإذا اختلف كتابٌ وشيفرة لين فأنا آخذ بالشيفرة. أرقام الفقرات والصفحات في ملاحظة مصادر قصيرة آخر كل قسم.
+
+المخطط التالي يبيّن خطة الفصل. صفه الأول يُقرأ من اليمين إلى اليسار. ثم ينزل السهم إلى الصف الثاني، وهو يُقرأ من اليسار إلى اليمين.
+
+\begin{center}
+\begin{LTR}
+\begin{tikzpicture}[node distance=0.55cm and 0.4cm,box/.style={draw,rounded corners,align=center,font=\small,inner sep=4pt,fill=black!3},>=Stealth]
+\node[box] (a) {$\Lambda(\nu)$\\ \RL{الأوزان}\\ \RL{القسم الأول}};
+\node[box,left=of a] (b) {\RL{نُبقي على}\\ \RL{صنف واحد}\\ \RL{القسم الثاني}};
+\node[box,left=of b] (c) {$(\nu/d)$\\ \RL{رمز ليجندر}\\ \RL{القسمان الثالث والرابع}};
+\node[box,left=of c] (e) {$\lambda(\nu)$\\ \texttt{lambdaClass}\\ \RL{القسم الخامس}};
+\node[box,below=of e] (f) {\RL{المجاميع}\\ \texttt{lambdaSum}\\ \RL{القسم السادس}};
+\node[box,right=of f] (g) {$R_M(x)$ \RL{الخطأ المتبقي}\\ \texttt{primeError}\\ \RL{القسمان السابع والثامن}};
+\node[box,right=of g] (h) {\RL{أصفار دوال إل}\\ \RL{تصير أقطاباً}\\ \RL{القسمان التاسع والعاشر}};
+\draw[->] (a)--(b); \draw[->] (b)--(c); \draw[->] (c)--(e); \draw[->] (e)--(f); \draw[->] (f)--(g); \draw[->] (g)--(h);
+\end{tikzpicture}
+\end{LTR}
+\end{center}
+
+%======================================================================
+\section{العدّ بالأوزان}
+
+العدّ~$\pi(x)$~من الفصل صفر لا ينفع هذا البرهان، فهو واحد لكل عدد أولي حتى~$x$~ولا شيء غيره. البرهان عدّه بأوزان، وقوى الأعداد الأولية داخلة فيه أيضاً. وعدٌّ كهذا صلته بدالة زيتا مباشرة أكثر بكثير. أبوستول يدرس الأعداد الأولية بالعدّ الموزون نفسه في فصله الرابع. واسمه عنده دالة تشيبيشيف~$\psi(x)$.
+
+الوزن له اسم، هو دالة فون مانغولت~\enp{von Mangoldt function}، ورمزها~$\Lambda$، أي لامدا الكبيرة. ماثليب تسميها~\code{vonMangoldt}~عندها، والقاعدة:
+\[
+\Lambda(n) = \begin{cases} \log p & \text{\RL{إذا كان $n$ قوة لعدد أولي واحد $p$،}}\\[4pt] 0 & \text{\RL{في غير ذلك.}}\end{cases}
+\]
+و~$\log$~هنا اللوغاريتم الطبيعي~\R{11}~دائماً.
+
+\begin{example}
+هذه قيمها حتى اثني عشر، محسوبة واحدة واحدة:
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\setlength{\tabcolsep}{5pt}\begin{tabular}{c|cccccccccccc}
+$n$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12\\\hline
+$\Lambda(n)$ & 0 & $\log 2$ & $\log 3$ & $\log 2$ & $\log 5$ & 0 & $\log 7$ & $\log 2$ & $\log 3$ & 0 & $\log 11$ & 0
+\end{tabular}
+\end{center}
+
+انظر إلى~$4$~و~$8$~فيه، فهما من قوى الاثنين:
+\[
+4 = 2^2, \qquad\qquad 8 = 2^3.
+\]
+فالقيمة عندهما~$\log 2$~مثل~$2$. وعند~$6$~صفر، والسبب:
+\[
+6 = 2 \cdot 3.
+\]
+\end{example}
+
+ميزة~$\Lambda$~أنها تجمع إلى~$\log n$. أقصد أنك تأخذ قواسم~$n$~كلها وتجمع~$\Lambda$~عليها. هذه المبرهنة~\mbox{\LR{\en{2.10}}}~عند أبوستول في كتابه:
+\[
+\sum_{d \mid n} \Lambda(d) = \log n.
+\]
+
+\begin{example}
+العدد~$12$~مثلاً قواسمه ستة:~$1$~و~$2$~و~$3$~و~$4$~و~$6$~و~$12$~نفسه. اجمع قيم~$\Lambda$~عليها خطوة بعد خطوة فتحصل على:
+\begin{align*}
+\sum_{d \mid 12} \Lambda(d)
+&= \Lambda(1) + \Lambda(2) + \Lambda(3) + \Lambda(4) + \Lambda(6) + \Lambda(12)\\
+&= 0 + \log 2 + \log 3 + \log 2 + 0 + 0\\
+&= \log(2 \cdot 3 \cdot 2)\\
+&= \log 12.
+\end{align*}
+\end{example}
+
+بسبب هذه المساواة ترى~$\Lambda$~كلما أخذ أحدٌ لوغاريتم~$\zeta$~ثم اشتق. فحين يزيد الجزء الحقيقي من~$s$~على واحد يكون:
+\[
+-\frac{\zeta'(s)}{\zeta(s)} = \sum_{n \ge 1} \frac{\Lambda(n)}{n^s}.
+\]
+الصيغة عند أبوستول، وبرهانها من جداء أويلر. نحتاج إليها مرة ثانية في القسم التاسع، وهناك يُستعمل أن يسارها ينفجر عند كل صفر للدالة~$\zeta$~وأن يمينها مجموع على قوى الأعداد الأولية.
+
+\textbf{الصيغة من جداء أويلر.}~الكتب الأخرى، غرانفيل وإيفانيتس ولومباردو وتيتشمارش، لا تبدأ من مساواة القواسم. تبدأ من جداء أويلر من الفصل صفر: لوغاريتم ثم اشتقاق، فينزل~$\log p$~من كل حد ويبقى مجموع~$\Lambda$. أبوستول يبدأ من المساواة وينتهي بالسلسلة. النتيجة واحدة في الطريقين.
+
+غرانفيل يفسّر الوزن~$\log p$~بقاعدة غاوس من الفصل صفر. القاعدة: قرب~$n$~عدد أولي واحد تقريباً في كل~$\log n$~عدد. فإذا كان وزن العدد الأولي~$p$~هو~$\log p$~فالعدّ الموزون حتى~$x$~يقارب~$x$~نفسه. قارن ذلك بالكسر في جدول الفصل صفر.
+
+\begin{background}
+مساواة القواسم للدالة~$\Lambda$~من فون مانغولت سنة~1895.~هي في كتاب أبوستول، في الفقرة~\mbox{\LR{\en{2.8}}}~والمبرهنة~\mbox{\LR{\en{2.10}}}~من الصفحة~32~من الكتاب، وسلسلة ديريكليه للدالة~$\Lambda$~بوصفها المشتقة اللوغاريتمية للدالة~$\zeta$~في الفقرة~\mbox{\LR{\en{11.7}}}~من الصفحة~236~من الكتاب. وهذا ليس جزءاً من برهان لين الصوري، ولذلك لا يُذكر له مرجع في لين.
+\end{background}
+
+\begin{leancorner}
+تعرّف مكتبة ماثليب الدالة~$\Lambda$~باسم~\code{ArithmeticFunction.vonMangoldt}~\R{11}، وقيمتها لوغاريتم أصغر عامل أولي للعدد~$n$~إذا كان~$n$~قوة لعدد أولي، وصفر في غير ذلك. وتبرهن المكتبة ثلاث حقائق عنها: قيمتها عند العدد الأولي~$p$~هي~$\log p$~في المبرهنة~\code{vonMangoldt_apply_prime}، وقيمها لا تكون سالبة أبداً في المبرهنة~\code{vonMangoldt_nonneg}، ومساواة القواسم أعلاه في المبرهنة~\code{vonMangoldt_sum}~من الملف نفسه.
+
+وسيلقى البرهان الدالة~$\Lambda$~مرة أخرى في القسم التاسع، من خلال مبرهنة خاصة بالمشروع هي~\code{LSeriesHasSum_mul_vonMangoldt}~\R{19}~وهي مبنية على صيغة سلسلة إل في ماثليب.
+\end{leancorner}
+
+\srcnote{أبوستول: الفقرة~\mbox{\LR{\en{2.8}}}~والمبرهنة~\mbox{\LR{\en{2.10}}}~في الصفحة~32~منه، والفقرة~\mbox{\LR{\en{4.2}}}~في الصفحة~75~منه، والفقرة~\mbox{\LR{\en{11.7}}}~مع المعادلة~13~في الصفحة~236~منه. غرانفيل: الفقرة~\mbox{\LR{\en{2.3}}}~في الصفحة~16~منه، والفقرة~\mbox{\LR{\en{2.4}}}~في الصفحة~17~منه. إيفانيتس: الفصل الأول، الصيغتان~\mbox{\LR{\en{(1.14)}}}~و~\mbox{\LR{\en{(1.15)}}}~في الصفحة~6~منه. لومباردو: الفصل الثاني، المعادلة~\mbox{\LR{\en{(2.1)}}}~في الصفحة~18~منه. تيتشمارش: الفقرة~\mbox{\LR{\en{1.1}}}، المعادلة~\mbox{\LR{\en{(1.1.8)}}}~في الصفحة~4~منه.}
+
+%======================================================================
+\section{الإبقاء على صنف واحد من البواقي}
+
+العدّ في البرهان ليس على كل الأعداد. فيه عدد صحيح ثابت~$M$، لا يقل عن واحد، والأعداد~$\nu$~الداخلة في العدّ هي التي باقيها واحد على~$M$~فقط. الكتابة المعتادة لذلك هي التطابق~\enp{congruence}~التالي:
+\[
+\nu \equiv 1 \pmod M.
+\]
+الأعداد التي لها الباقي نفسه صنف بواقي~\enp{residue class}~واحد. البرهان لا يستعمل إلا صنف الواحد.
+
+\begin{example}
+مع المقياس أربعة هذه الأعداد باقيها واحد:
+\[
+1,\ 5,\ 9,\ 13,\ 17,\ 21,\ 25,\ 29,\ \dots
+\]
+وأوزانها~$\Lambda$~بالترتيب:
+\[
+0,\ \log 5,\ \log 3,\ \log 13,\ \log 17,\ 0,\ \log 5,\ \log 29,\ \dots
+\]
+العدد~$9$~ليس أولياً ومع ذلك وزنه~$\log 3$، فهو:
+\[
+9 = 3^2, \qquad\qquad \Lambda(9) = \log 3.
+\]
+إذا كان~$M$~واحداً فلا يُحذف شيء، لأن كل الأعداد صنف واحد بالمقياس واحد.
+\end{example}
+
+المميز~$\chi$~بمقياس أربعة من الفصل صفر يفرّق صنف الواحد عن صنف الثلاثة. القسم التاسع يحتاج إلى الشيء نفسه لأي~$M$، وهذا ممكن بالمميزات. هي عند أبوستول في الفصل السابع. وعند دافنبورت قصة ديريكليه معها: بدأ من برهان أويلر على لانهائية الأعداد الأولية، وبحث عن دوال تتكرر كل~$M$~خطوة وتتضاعف بلطف ومجموعها واحد على صنف بواقي واحد وصفر على غيره، فكانت المميزات.
+
+\begin{leancorner}
+اسم هذا الوزن في ماثليب~\R{12}~هو~\code{ArithmeticFunction.vonMangoldt.residueClass}~في المكتبة. قيمته~$\Lambda(\nu)$~على صنف معيّن وصفر خارجه. البرهان يكتبه~\code{@residueClass M 1 ν}~أي بالمقياس~$M$~والصنف واحد.
+\end{leancorner}
+
+\srcnote{أبوستول: الفقرة~\mbox{\LR{\en{5.1}}}~في الصفحة~106~منه، والفصل السابع في الصفحات~\mbox{\LR{\en{146–156}}}~منه. دافنبورت: الفقرة الأولى في الصفحة~2~من كتابه.}
+
+%======================================================================
+\section{المربعات بالمقياس \texorpdfstring{$d$}{d} ورمز ليجندر}
+
+في البرهان عدد أولي ثابت آخر،~$d$. في الفصول اللاحقة باقيه على ثمانية سبعة. أصغر عدد كهذا هو السبعة نفسها، وكل أمثلتنا بها.
+
+«المربع» له معنى في البواقي أيضاً. الباقي مربع بالمقياس~$d$~إذا خرج من تربيع عدد ما ثم القسمة على~$d$. أبوستول يسميها البواقي التربيعية~\enp{quadratic residues}~في كتابه.
+
+\begin{example}
+هذه مربعات الأعداد من واحد إلى ستة مع بواقيها بالمقياس سبعة:
+\begin{align*}
+1^2 &= 1,\\
+2^2 &= 4,\\
+3^2 &= 9 \equiv 2,\\
+4^2 &= 16 \equiv 2,\\
+5^2 &= 25 \equiv 4,\\
+6^2 &= 36 \equiv 1 \pmod 7.
+\end{align*}
+فالمربعات بالمقياس سبعة هي~$1$~و~$2$~و~$4$~فقط، وغير المربعات هي~$3$~و~$5$~و~$6$~وحدها.
+\end{example}
+
+رمز ليجندر~\enp{Legendre symbol}، ونكتبه~$(n/d)$، يضع هذا الجواب في عدد:
+\[
+\left(\frac{n}{d}\right) = \begin{cases} +1 & \text{\RL{إذا كان $n$ مربعاً غير صفري بالمقياس $d$،}}\\[2pt] -1 & \text{\RL{إذا لم يكن $n$ مربعاً بالمقياس $d$،}}\\[2pt] \phantom{+}0 & \text{\RL{إذا كان العدد $n$ من مضاعفات $d$.}}\end{cases}
+\]
+ففي حالة المقياس سبعة نجد:
+\begin{align*}
+(1/7) = (2/7) = (4/7) &= +1,\\
+(3/7) = (5/7) = (6/7) &= -1,\\
+(7/7) = (14/7) &= \phantom{+}0.
+\end{align*}
+شكله شكل كسر ولا قسمة فيه. وهو لا يرى من~$n$~إلا باقيه على سبعة. العدد~$11$~باقيه أربعة، فرمزه رمز الأربعة:
+\[
+(11/7) = (4/7) = 1.
+\]
+
+\textbf{الرمز يحترم الضرب.}~رمز حاصل الضرب هو حاصل ضرب الرمزين. هذه المبرهنة~\mbox{\LR{\en{9.3}}}~عند أبوستول في كتابه:
+\[
+(mn/d) = (m/d)\,(n/d).
+\]
+على العدد~$6$، وهو اثنان في ثلاثة، تعطي:
+\begin{align*}
+(6/7) &= (2/7)\,(3/7)\\
+&= 1 \cdot (-1)\\
+&= -1.
+\end{align*}
+وفي القائمة أعلاه~$6$~ليس مربعاً فعلاً.
+
+\textbf{معيار أويلر.}~يحسب الرمز بلا قائمة مربعات. هو المبرهنة~\mbox{\LR{\en{9.2}}}~عند أبوستول في كتابه:
+\[
+(n/d) \equiv n^{(d-1)/2} \pmod d.
+\]
+للمقياس سبعة الأس ثلاثة. للعدد ثلاثة:
+\begin{align*}
+3^3 &= 27\\
+&= 3 \cdot 7 + 6\\
+&\equiv 6\\
+&\equiv -1 \pmod 7.
+\end{align*}
+فرمز الثلاثة سالب واحد. وللعدد اثنين:
+\begin{align*}
+2^3 &= 8\\
+&\equiv 1 \pmod 7.
+\end{align*}
+فرمز الاثنين واحد. القائمة أعطت القيمتين نفسيهما.
+
+رمز ليجندر مميز ديريكليه بالمقياس~$d$~بتعريف الفصل صفر: يتكرر كل~$d$~خطوة، ويحترم الضرب، وصفره على مضاعفات~$d$~وحدها. قيمه حقيقية، فاسمه مميز~\textbf{حقيقي}~أو~\textbf{تربيعي}. وعند دافنبورت ما هو أقوى: المميزات الحقيقية البدائية هي بالضبط الرموز من هذا النوع في صيغتها الموسَّعة، أي رمز كرونيكر~\enp{Kronecker}~الذي يعمّمها.
+
+كوكس يتتبع كلمات أويلر في هذا من سنة~1744~إلى سنة~1751، وفي آخرها صار يقول «البواقي» و«غير البواقي» فقط.
+
+ومن احترام الضرب تخرج قاعدة القوى:
+\[
+(p^k/d) = (p/d)^k.
+\]
+للعدد ثلاثة والأس اثنين:
+\begin{align*}
+(9/7) &= (3/7)^2\\
+&= (-1)^2\\
+&= 1.
+\end{align*}
+نحتاج إلى هذه القاعدة في القسم الخامس، لقوى الأعداد الأولية الخاملة.
+
+\begin{background}
+البواقي التربيعية وتعريف رمز ليجندر ومعيار أويلر وكون الرمز ضربياً تماماً تعود إلى ليجندر سنة~1798~وإلى أويلر قبله، وانظر كتاب أبوستول في الفقرتين~\mbox{\LR{\en{9.1–9.2}}}~في الصفحات~\mbox{\LR{\en{178–181}}}~والمبرهنتين~\mbox{\LR{\en{9.2}}}~و~\mbox{\LR{\en{9.3}}}~في الصفحة~180~من الكتاب. وهذا ليس جزءاً من برهان لين الصوري، ولذلك لا يُذكر له مرجع في لين.
+\end{background}
+
+\begin{leancorner}
+في برهان لين يسمى رمز ليجندر بالمقياس~$d$~باسم~\code{chiK}~مع~$d$~بعده~\R{13}. وهو معرَّف بأنه الدالة~\code{quadraticChar}~من ماثليب على الحقل~\code{ZMod d}~الذي عناصره البواقي بالمقياس~$d$، والمبرهنة~\code{chiK_eq_legendreSym}~تقول إنه يساوي~\code{legendreSym}~من ماثليب على كل الأعداد الطبيعية. وفي ماثليب~\R{14}~يأتي معيار أويلر باسم~\code{legendreSym.eq_pow}، وتأتي خاصية الضرب باسم~\code{legendreSym.mul}~في الملف نفسه. والاسم~\code{chiK}~أي~$\chi_K$~يلمّح إلى القسم التالي.
+\end{leancorner}
+
+\srcnote{أبوستول: الفقرة~\mbox{\LR{\en{9.1}}}~في الصفحة~178~منه، والفقرة~\mbox{\LR{\en{9.2}}}~في الصفحة~179~منه، والمبرهنتان~\mbox{\LR{\en{9.2}}}~و~\mbox{\LR{\en{9.3}}}~في الصفحة~180~منه. غرانفيل: الفقرة~\mbox{\LR{\en{27.2}}}~في الصفحة~147~منه. دافنبورت: الفقرة الخامسة في الصفحة~40~منه. كوكس: الفقرة~\mbox{\LR{\en{1.C}}}~في الصفحة~13~من كتابه.}
+
+%======================================================================
+\section{معنى الانشطار وعدم الانشطار}
+
+«لا تنشطر» في عنوان الفصل كلمة من الحقول التربيعية. هنا أبسط حالة منها، بالعدد سبعة. الحالة العامة عند كوكس في فصله الخامس.
+
+الأعداد في هذه الحالة شكلها:
+\[
+a + b\sqrt{-7},
+\]
+والأنصاف منها داخلة أيضاً إذا كان~$a$~و~$b$~فرديين معاً أو زوجيين معاً:
+\[
+\frac{a + b\sqrt{-7}}{2}.
+\]
+اسمها الأعداد الصحيحة في الحقل التربيعي~\enp{quadratic field}~الذي نكتبه~$\mathbb Q(\sqrt{-7})$~في الرياضيات. العدد الأولي العادي قد ينكسر فيها إلى قطعتين وقد لا ينكسر.
+
+\begin{example}
+العدد الأولي~$2$~ينكسر:
+\begin{align*}
+\frac{1 + \sqrt{-7}}{2} \cdot \frac{1 - \sqrt{-7}}{2} &= \frac{1 - (-7)}{4}\\
+&= \frac{8}{4}\\
+&= 2.
+\end{align*}
+والعدد~$11$~كذلك:
+\begin{align*}
+(2+\sqrt{-7})(2-\sqrt{-7}) &= 4 - (-7)\\
+&= 11.
+\end{align*}
+العدد~$3$~لا ينكسر. لا يوجد حاصل ضرب كهذا يساويه.
+\end{example}
+
+من ينكسر ومن لا ينكسر يقرره رمز ليجندر. هذه القضية~\mbox{\LR{\en{5.16}}}~عند كوكس في كتابه. للعدد الأولي~$p$~غير السبعة:
+\begin{itemize}[itemsep=6pt]
+\item الرمز~$(p/7)$~موجب: العدد~$p$~ينشطر~\enp{splits}~إلى قطعتين.
+\item الرمز~$(p/7)$~سالب: العدد~$p$~خامل~\enp{inert}، يبقى كاملاً «ولا ينشطر».
+\item العدد سبعة نفسه متفرّع~\enp{ramified}~لأنه مربع إذا أهملنا الإشارة:
+\[
+7 = -\bigl(\sqrt{-7}\bigr)^2.
+\]
+\end{itemize}
+في المثال رمز الاثنين ورمز الأحد عشر واحد، والعددان انشطرا. رمز الثلاثة سالب واحد، والعدد~$3$~بقي كاملاً.
+
+لومباردو يشرح لماذا لا تزيد الحالات على ثلاث. كل قطعة ينكسر إليها العدد الأولي لها حجم، وإذا جمعنا الأحجام \LP{}والقطعة المكررة نعدّها بعدد تكرارها\RP{} خرجت درجة الحقل. درجة حقلنا اثنان. فإما واحد زائد واحد وهذا الانشطار، وإما قطعة حجمها اثنان وهذا الخمول، وإما قطعة حجمها واحد مكررة مرتين وهذا التفرّع.
+
+أويلر خمّن قاعدة السبعة سنة~1744.~بلغة اليوم: العدد~$-7$~مربع بالمقياس~$p$، حيث~$p$~أولي فردي، حين يكون باقي~$p$~على~$28$~واحداً من~$1$~و~$9$~و~$11$~و~$15$~و~$23$~و~$25$~فقط. هذه هي الأعداد الأولية الفردية التي باقيها على سبعة واحد أو اثنان أو أربعة، أي مربعات القسم الثالث.
+
+وعند كوكس الصيغة بالأعداد الصحيحة: هي الأعداد الأولية الفردية، غير السبعة، التي تقسم عدداً على الصورة~$x^2 + 7y^2$~حيث لا يشترك~$x$~و~$y$~في عامل. العدد~$11$~منها:
+\[
+2^2 + 7 \cdot 1^2 = 11.
+\]
+
+في لين لا يظهر العدد سبعة أصلاً، بل عدد أولي~$d$~باقيه على أربعة ثلاثة، والحقل هو~$\mathbb Q(\sqrt{-d})$. وصيغة كوكس تتحول إلى صيغتنا بقانون التعاكس التربيعي. ومن هنا الاسم~\code{chiK}~\R{13}~في لين: هو~$\chi_K$، مميز الحقل~$K$~هذا.
+
+\begin{background}
+قاعدة الانشطار هذه من غاوس وديديكند، ونصّها أن العدد الأولي~$p$~الذي لا يقسم المميِّز~$d_K$~لحقل تربيعي تخيلي~$K$~ينشطر إذا وفقط إذا كان رمز كرونكر~$(d_K/p)$~يساوي واحداً، وهي في كتاب كوكس~\enp{Cox, \emph{Primes of the Form $x^2+ny^2$}}~في القضية~\mbox{\LR{\en{5.16}}}~في الصفحتين~\mbox{\LR{\en{104–105}}}~من الكتاب، وحالة العدد اثنين في التمرين~\mbox{\LR{\en{5.10}}}~من الكتاب. وتحويل الرمز~$(-d/p)$~إلى~$(p/d)$~للحقل~$\mathbb Q(\sqrt{-d})$~مع عدد أولي~$d$~باقيه ثلاثة بالمقياس أربعة هو قانون التعاكس التربيعي، وهو في كتاب أبوستول في الفقرة~\mbox{\LR{\en{9.5}}}~في الصفحة~185~من الكتاب. وهذا ليس جزءاً من برهان لين الصوري، ولذلك لا يُذكر له مرجع في لين.
+\end{background}
+
+البرهان يعدّ الأعداد الأولية الخاملة لأنها تقسم أعداداً خاصة تُبنى من الضرب المركب، وهذا موضوع الفصل السادس، ونستعمله في هذا الفصل دون برهان.
+
+\srcnote{كوكس: الفقرة~\mbox{\LR{\en{5.B}}}~في الصفحات~\mbox{\LR{\en{98–105}}}~منه، والقضية~\mbox{\LR{\en{5.16}}}~في الصفحتين~\mbox{\LR{\en{104–105}}}~منه، والفقرة~\mbox{\LR{\en{1.C}}}~مع المبرهنة المساعدة~\mbox{\LR{\en{1.7}}}~في الصفحتين~13~و~14.~لومباردو: المبرهنة~\mbox{\LR{\en{3.2}}}~في الفقرة~\mbox{\LR{\en{3.3}}}~من الصفحة~31~منه. أبوستول: الفقرة~\mbox{\LR{\en{9.5}}}~في الصفحة~185~من كتابه.}
+
+%======================================================================
+\section{الوزن \texorpdfstring{$\lambda(\nu)$}{lambda} وهو التعريف \texorpdfstring{\en{\texttt{lambdaClass}}}{lambdaClass} في لين}
+
+الوزن في البرهان يُبنى من الأقسام الثلاثة السابقة، وهو:
+\[
+\lambda(\nu) = \begin{cases} \Lambda(\nu)\left(1 - \left(\dfrac{\nu}{d}\right)\right) & \text{\RL{إذا كان باقي $\nu$ واحداً بالمقياس $M$،}}\\[10pt] 0 & \text{\RL{في غير ذلك.}}\end{cases}
+\]
+لين تسميه~\code{lambdaClass}~\R{1}~وتكتب بعده~$d$~و~$M$~و~$\nu$~بهذا الترتيب، وبه يبدأ روبنشتاين مخططه.
+
+نبدأ بعامله الثاني:
+\[
+1 - (\nu/d).
+\]
+قيم الرمز ثلاث، واحد وسالب واحد وصفر، فقيم هذا العامل ثلاث أيضاً: صفر واثنان وواحد. وبعد الضرب في~$\Lambda(p)$، وهي~$\log p$، نحصل لعدد أولي~$p$~من الصنف المطلوب على:
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{lll}
+\toprule
+نوع العدد الأولي & قيمة الرمز $(p/d)$ & قيمة الوزن $\lambda(p)$\\\midrule
+منشطر & قيمته $+1$ & وزنه $0$\\
+خامل لا ينشطر & قيمته $-1$ & وزنه $2\log p$\\
+العدد $d$ نفسه وهو متفرّع & قيمته $0$ & وزنه $\log d$\\\bottomrule
+\end{tabular}
+\end{center}
+أي أن المنشطر لا يُعدّ والخامل يُعدّ مرتين. عنوان الفصل يقصد الخامل.
+
+
+
+غرانفيل يحتاج في كتابه إلى وزن قريب من وزننا. هو يريد الأعداد الأولية التي ليست مربعات بالمقياس~$q$، و~$q$~عدد أولي. فيضرب~$\log p$~في نصف الفرق بين الواحد ورمز ليجندر عند~$p$، وهذا النصف واحد إذا لم يكن~$p$~مربعاً وصفر إذا كان مربعاً. وزنه إذن نصف وزننا~$\lambda(p)$~بالضبط، لكل عدد أولي~$p$~باقيه واحد بالمقياس~$M$.
+
+تطوير لين الأصلي بدأ من عدّ من النوع نفسه أيضاً. اسمه~\mbox{\LR{\en{ASK}}}~في المخطط التفصيلي غير الرسمي، وفيه~$2\log p$~للأعداد الأولية الخاملة و~$\log d$~للعدد~$d$~نفسه.
+
+وللقوة~$p^k$~من عدد أولي~$p$~نحتاج إلى:
+\[
+\Lambda(p^k) = \log p, \qquad\qquad (p^k/d) = (p/d)^k.
+\]
+مع~$d$~سبعة العدد~3~خامل، فرمزه سالب واحد. إذن رمز العدد~9~واحد ووزنه صفر، أما العدد~27~فرمزه سالب واحد ووزنه~$2\log 3$، وهو وزن الثلاثة نفسها. وهكذا مع أي عدد خامل~$p$، فالقوة~$p^k$~تدخل في العدّ حين يكون~$k$~فردياً فقط. روبنشتاين يكتب ذلك في جدول أوزانه.
+
+\begin{example}
+في هذا المثال~$d$~سبعة و~$M$~واحد، فلا يُحذف شيء بسبب الصنف. الأعداد التي وزنها ليس صفراً حتى ثلاثين سبعة فقط:
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{c|ccccccc}
+$\nu$ & 3 & 5 & 7 & 13 & 17 & 19 & 27\\\hline
+$\lambda(\nu)$ & $2\log 3$ & $2\log 5$ & $\log 7$ & $2\log 13$ & $2\log 17$ & $2\log 19$ & $2\log 3$
+\end{tabular}
+\end{center}
+
+العدد~$13$~منها لأن باقيه على سبعة ستة:
+\[
+13 = 7 + 6.
+\]
+والستة ليست مربعاً بالمقياس سبعة، فالعدد~$13$~خامل ووزنه~$2\log 13$~إذن.
+
+العدد~$9$~ليس في الجدول مع أن الثلاثة خاملة، والسبب أنه مربع فرمزه موجب:
+\begin{align*}
+\lambda(9) &= \log 3 \cdot \bigl(1 - (9/7)\bigr)\\
+&= \log 3 \cdot (1 - 1)\\
+&= 0.
+\end{align*}
+والأعداد~$2$~و~$11$~و~$23$~و~$29$~تنشطر، فوزنها صفر أيضاً.
+
+إذا جعلنا~$M$~أربعة لم يبقَ من الجدول إلا ما باقيه على أربعة واحد، وهي~$5$~و~$13$~و~$17$~بأوزانها~$2\log 5$~و~$2\log 13$~و~$2\log 17$~على الترتيب. وكل عدد آخر حتى ثلاثين وزنه صفر.
+\end{example}
+
+الفصل الثاني لا يأخذ من هذا القسم إلا شيئاً واحداً، هو أن~\textbf{الوزن $\lambda(\nu)$ لا يكون سالباً أبداً.}~وذلك لأن العامل~$\Lambda(\nu)$~ليس سالباً والعامل الثاني صفر أو واحد أو اثنان. لين تبرهن هذا~\R{5}~ومعه حدّ أعلى تقريبي.
+
+وأوزان لا تكون سالبة شيء قديم في هذا الموضوع. ميرتنز~\enp{Mertens}~برهن بها أن~$\zeta$~ليس لها أصفار على الخط الذي جزؤه الحقيقي واحد، وبرهانه القصير ينجح لأن~$\Lambda(n)$~لا تكون سالبة أبداً، وتجده عند إيفانيتس وعند إيفيتش~\enp{Ivić}~كليهما. ديريكليه أيضاً جمع في برهانه حدوداً موجبة على صنف الواحد. وفي المخطط التفصيلي عن التطوير الأصلي أن الحد الأعلى من جهة الأعداد الأولية صار قابلاً للبرهان لأن الأوزان موجبة.
+
+\begin{leancorner}
+الوزن~\R{1}~معرّف في الملف هكذا:
+\begin{english}
+\begin{Verbatim}[fontsize=\small]
+def lambdaClass ν := @residueClass M 1 ν * (1 - chiK d ν)
+\end{Verbatim}
+\end{english}
+وهو~\code{residueClass}~من القسم الثاني مضروباً في واحد ناقص~\code{chiK}~من القسم الثالث.
+
+والمبرهنة~\code{lambdaClass_nonneg_and_abs_le}~\R{5}~فيها شيئان:
+\[
+0 \le \lambda(\nu), \qquad\qquad |\lambda(\nu)| \le 2\nu.
+\]
+الحد~$2\nu$~أكبر بكثير من الوزن نفسه، الذي لا يتجاوز~$2\log\nu$، والبرهان لا يحتاج إلى أدق منه. والمبرهنة تُبرهن في الملف بفكّ التعريفات ثم بالأداة الآلية~\code{grind}، وتُعطى الأداة أن~$\Lambda$~لا تكون سالبة وأن~$\Lambda(\nu)$~لا يزيد على~$\log\nu$~وأن~$\log\nu$~لا يزيد على~$\nu$~نفسه.
+\end{leancorner}
+
+\srcnote{روبنشتاين: الفقرة الثانية في الصفحتين~7~و~8~من ملفه. غرانفيل: برهان المبرهنة~\mbox{\LR{\en{30.2}}}~في الصفحة~160~منه. المخطط التفصيلي غير الرسمي: التعريف~\mbox{\LR{\en{3.4}}}~في الفقرة~\mbox{\LR{\en{3.2}}}~من الصفحتين~\mbox{\LR{\en{15–16}}}~منه، والملاحظة~\mbox{\LR{\en{2.12}}}~في الصفحة~10~منه. إيفانيتس: الفصل الحادي عشر في الصفحة~41~منه. إيفيتش: الفقرة~\mbox{\LR{\en{1.1}}}~في الصفحتين~\mbox{\LR{\en{7–8}}}~منه. دافنبورت: الفقرة الأولى في الصفحة~5~من كتابه.}
+
+%======================================================================
+\section{الجمع، وهو التعريف \texorpdfstring{\en{\texttt{lambdaSum}}}{lambdaSum} في لين}
+
+في الملف مجموع واحد للأوزان~\R{2}، وله وسيط~$r$~يغيّر طريقة الجمع:
+\[
+\texttt{lambdaSum}\ r\ y \;=\; \frac{1}{y^r} \sum_{1 \le k \le y} \lambda(k)\, k^{r-1}.
+\]
+في البرهان كله~$r$~صفر أو واحد. مع الصفر يصير~$y^r$~واحداً ويبقى كل وزن مقسوماً على عدده~$k$:
+\[
+\texttt{lambdaSum}\ 0\ y = \sum_{k \le y} \frac{\lambda(k)}{k}.
+\]
+ومع الواحد يصير~$k^{r-1}$~واحداً، فنحصل على مجموع الأوزان مقسوماً على~$y$:
+\[
+\texttt{lambdaSum}\ 1\ y = \frac{1}{y}\sum_{k \le y} \lambda(k).
+\]
+
+\begin{example}
+نحسبهما مع~$d$~سبعة و~$M$~واحد و~$y$~عشرة. من جدول القسم السابق لا يبقى حتى عشرة إلا~$3$~و~$5$~و~$7$، فتكفي ثلاثة لوغاريتمات:
+\begin{align*}
+\log 3 &\approx 1.0986,\\
+\log 5 &\approx 1.6094,\\
+\log 7 &\approx 1.9459.
+\end{align*}
+المجموع الأول، والعددان~3~و~5~خاملان فوزنهما مضاعف:
+\begin{align*}
+\texttt{lambdaSum}\ 0\ 10 &= \frac{2\log 3}{3} + \frac{2\log 5}{5} + \frac{\log 7}{7}\\
+&\approx 0.7324 + 0.6438 + 0.2780\\
+&= 1.6542.
+\end{align*}
+والمجموع الثاني بالأوزان نفسها:
+\begin{align*}
+\texttt{lambdaSum}\ 1\ 10 &= \frac{2\log 3 + 2\log 5 + \log 7}{10}\\
+&\approx \frac{7.3619}{10}\\
+&= 0.7362.
+\end{align*}
+\end{example}
+
+الفرق بين المجموعين يُكتب مجموعاً واحداً:
+\[
+\texttt{lambdaSum}\ 0\ y - \texttt{lambdaSum}\ 1\ y \;=\; \sum_{k \le y} \lambda(k)\left(\frac1k - \frac1y\right).
+\]
+ما يهمّنا فيه هو القوس:
+\[
+\frac1k - \frac1y.
+\]
+اسم هذا القوس منحدر~\enp{ramp}، لأنه ينقص مع~$k$~حتى يصير صفراً عند~$y$. في المثال قيمته عند العدد~7~أقل من خُمس قيمته عند العدد~3.~والقسم العاشر يحتاج إلى هذا التنعيم. والفرق كله في مثالنا:
+\[
+1.6542 - 0.7362 = 0.9180.
+\]
+المنحدر نفسه عند روبنشتاين، وفي المخطط التفصيلي غير الرسمي للتطوير الأصلي. ومونتغمري~\enp{Montgomery}~يستعمل وزناً منعَّماً قريباً منه، بمنحدر صاعد وآخر نازل، حين يبحث عن أصغر عدد ليس مربعاً بالمقياس~$q$~المعطى.
+
+\begin{leancorner}
+التعريف~\R{2}~في الملف، والرمز~\code{⌊y⌋₊}~فيه هو الجزء الصحيح من~$y$، أي أكبر عدد صحيح لا يزيد عليه:
+\begin{english}
+\begin{Verbatim}[fontsize=\small]
+def lambdaSum r y := (∑ k ∈ Icc 1 ⌊y⌋₊, lambdaClass d M k / k * k ^ r) / y ^ r
+\end{Verbatim}
+\end{english}
+والمبرهنة~\code{abs_lambdaSum_exp_le}~تعطي حدّاً تقريبياً~\R{6}~هو:
+\[
+\bigl|\texttt{lambdaSum}\ r\ (e^v)\bigr| \le 2e^v.
+\]
+ولا تُستعمل إلا في القسم العاشر، ليكون للتكاملات هناك معنى، فهي تحتاج إلى أن المجاميع لا تكبر بسرعة كبيرة.
+\end{leancorner}
+
+\srcnote{روبنشتاين: الفقرة الثانية، المعادلة~\mbox{\LR{\en{(2.3)}}}~في الصفحة~7~من ملفه. المخطط التفصيلي غير الرسمي: التعريف~\mbox{\LR{\en{2.9}}}~في الفقرة~\mbox{\LR{\en{2.3}}}~من الصفحة~8~منه. مونتغمري، «عشر محاضرات»: الفصل التاسع، الفقرة الثانية، في الصفحة~164~من كتابه.}
+
+%======================================================================
+\section{الخطأ المتبقي \texorpdfstring{$R_M(x)$}{R\_M(x)} وهو التعريف \texorpdfstring{\en{\texttt{primeError}}}{primeError} في لين}
+
+نريد أن نعرف حجم المجموع المنعَّم من القسم السابق حين يكبر~$x$:
+\[
+\sum_{k \le x} \lambda(k)\left(\frac1k - \frac1x\right)
+\]
+
+نبدأ بتقدير تقريبي. الأعداد الأولية نصفها تقريباً خامل بالنسبة إلى~$d$~ونصفها منشطر. مع~$d$~سبعة أُجري لهذا الدليل بحث قصير بالحاسوب في الأعداد الأولية حتى ألف، فوجد~$86$~عدداً خاملاً و~$81$~عدداً منشطراً. والخامل يأخذ ضعف الوزن~$\Lambda$~والمنشطر لا يأخذ شيئاً، فالوزن~$\lambda$~في المتوسط قريب من~$\Lambda$~نفسها.
+
+ثم إن صنف الواحد بالمقياس~$M$~فيه نحو عدد أولي واحد من كل~$\varphi(M)$~عدداً أولياً. و~$\varphi$~دالة أويلر~\enp{Euler's totient}، أي عدد البواقي التي لا تشترك مع المقياس في عامل، فمثلاً:
+\[
+\varphi(4) = 2, \qquad\qquad \varphi(1) = 1.
+\]
+عند أبوستول مبرهنة لميرتنز تقول إن مجموع~$\Lambda(n)$~مقسوماً على~$n$~حتى~$x$~يساوي~$\log x$~تقريباً، ومبرهنة ثانية بطريقة ديريكليه تعطي الشيء نفسه مضروباً في مقلوب~$\varphi(M)$~إذا اقتصرنا على صنف واحد. فنتوقع:
+\[
+\sum_{k \le x} \lambda(k)\left(\frac1k - \frac1x\right) \;\approx\; \frac{\log x}{\varphi(M)} + C,
+\]
+حيث~$C$~عدد ثابت ما.
+
+\begin{background}
+هذا التقدير يعود إلى ميرتنز سنة~1874~وديريكليه سنة~1837.~تقدير مجموع~$\Lambda(n)$~مقسوماً على~$n$~حتى~$x$~بالمقدار~$\log x$~هو المبرهنة~\mbox{\LR{\en{4.9}}}~من كتاب أبوستول في الصفحة~88~من الكتاب، والتقدير نفسه مضروباً في مقلوب~$\varphi(k)$~في صنف بواقي مختزل بالمقياس~$k$~هو المبرهنة~\mbox{\LR{\en{7.3}}}~في الصفحة~148~من الكتاب، ومعهما تساوي حصتي الأعداد الأولية المنشطرة والخاملة. وهذا ليس جزءاً من برهان لين الصوري، ولذلك لا يُذكر له مرجع في لين.
+\end{background}
+
+الخطأ المتبقي~\enp{remainder}~هو ما يبقى من المجموع بعد طرح هذا الحجم المتوقع. تعريفه في لين~\R{4}~هو:
+\[
+R_M(x) \;=\; \underbrace{\sum_{k \le x} \lambda(k)\left(\frac1k - \frac1x\right)}_{\mbox{\LR{\en{\ttfamily lambdaSum 0 x - lambdaSum 1 x}}}} \;-\; \frac{\log x}{\varphi(M)} \;-\; \re\, \texttt{logDerivMean}(1).
+\]
+لين تسميه~\code{primeError}~وتكتب بعده~$d$~و~$M$~و~$x$~بهذا الترتيب. الحد الأخير فيه هو العدد الثابت~$C$، وصيغته لا تتضح قبل القسم التاسع. روبنشتاين يكتب مكانه ثابتاً يسميه~$c_d$. والمخطط التفصيلي غير الرسمي يذكر في الحد الرئيسي للتطوير الأصلي الثابتين نفسيهما، أي ثابت أويلر~$\gamma$~والمشتقة اللوغاريتمية لدالة إل عند الواحد. وفي حالة المقياس واحد تحسبه لين~\R{7}~هكذا:
+\[
+\re\, \texttt{logDerivMean}(1) = -1 - \ell,
+\]
+حيث:
+\[
+\ell = \gamma - \re \frac{L'}{L}\Big(1, \Big(\frac{\cdot}{d}\Big)\Big).
+\]
+هنا~$\gamma$~ثابت أويلر~\enp{Euler's constant}، وقيمته نحو~$0.5772$، و~$L(s, (\cdot/d))$~دالة إل لرمز ليجندر نفسه. و~$\ell$~اسمه في لين~\code{chowlaSelbergConst}~\R{17}، ولا يأخذ إلا العدد~$d$.
+
+\begin{example}
+مع~$d$~سبعة و~$M$~واحد حُسبت القيمة~$\ell$~عددياً لهذا الدليل بالمكتبة~\enp{mpmath}~في بايثون، لا بلغة لين، وهذه خطواتها:
+\begin{align*}
+L(1, (\cdot/7)) &\approx 1.18741,\\
+L'(1, (\cdot/7)) &\approx 0.018566,\\
+\frac{L'}{L}(1) &\approx \frac{0.018566}{1.18741}\\
+&\approx 0.015636,\\
+\ell &\approx 0.57722 - 0.01564\\
+&= 0.56158.
+\end{align*}
+فالخطأ المتبقي في حالة السبعة هو:
+\[
+R_1(x) = \sum_{k \le x} \lambda(k)\left(\frac1k - \frac1x\right) - \log x + 1.56158.
+\]
+عند العشرة يكون المجموع المنعَّم~$0.9180$، كما في القسم السادس، فنجد:
+\begin{align*}
+R_1(10) &\approx 0.9180 - 2.3026 + 1.5616\\
+&= 0.1770.
+\end{align*}
+والبحث نفسه بالحاسوب أعطى للقيم الأكبر:
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{cccc}
+\toprule
+العدد $x$ & المجموع الموزون & قيمة $\log x$ & قيمة $R_1(x)$\\\midrule
+$10$ & $0.9180$ & $2.3026$ & $+0.1770$\\
+$100$ & $3.0508$ & $4.6052$ & $+0.0072$\\
+$1{,}000$ & $5.3463$ & $6.9078$ & $+0.0001$\\
+$100{,}000$ & $9.9515$ & $11.5129$ & $+0.0001$\\
+$1{,}000{,}000$ & $12.2539$ & $13.8155$ & $-0.0001$\\\bottomrule
+\end{tabular}
+\end{center}
+عند الألف صار~$R_1(x)$~جزءاً من عشرة آلاف، وبقي كذلك حتى المليون.
+\end{example}
+
+هذا الجدول ليس في لين ولا في البرهان. في البرهان متراجحة واحدة عن~$R_M(x)$، فيها عدد~$\beta$~أكبر من النصف بقليل، وتصح حين يكبر~$x$~كفاية:
+\[
+R_M(x) \le x^{\beta - 1}.
+\]
+اسمها في لين~\code{eventually_primeError_le_rpow}~\R{20}، وهي ما تحتاج إليه بقية الرحلة كلها. أقصد بكلمة «كفاية» أنه يوجد حدّ تصح المتراجحة بعده دائماً، ولين لا تقول أين هذا الحد. وكلمة~\code{eventually}~في الاسم معناها هذا.
+
+اليسار فيها~$R_M(x)$~بلا قيمة مطلقة، فهي حد~\textbf{من جهة واحدة}. البرهان لا يطلب في أي مكان:
+\[
+|R_M(x)| \le x^{\beta-1}.
+\]
+لو نزل~$R_M(x)$~إلى سالب مئة لبقيت المتراجحة الأولى صحيحة. سبب الاكتفاء بجهة واحدة في الفصل الثاني، ويرجع إلى أن الوزن~$\lambda$~لا يكون سالباً.
+
+في المخطط التفصيلي غير الرسمي عدّ منعَّم مكتوب بشكل آخر، ونصل إليه بضرب مجموعنا في~$x$:
+\[
+x \sum_{k \le x} \lambda(k)\left(\frac1k - \frac1x\right) = \sum_{k \le x} \lambda(k)\left(\frac{x}{k} - 1\right).
+\]
+وبعد الضرب في~$x$~يصير اليمين في المتراجحة~$x^\beta$~تقريباً، وهذا قريب من~$\sqrt x$~حين يكون~$\beta$~قريباً من النصف. خطأ بحجم الجذر هو ما في مبرهنة غرانفيل: الفرضية المعمَّمة لكل المميزات بالمقياس~$q$~تصح إذا وفقط إذا عُدّت الأعداد الأولية في كل صنف بواقي بالمقياس~$q$~بخطأ يقارب الجذر التربيعي للعدد~$x$.
+
+\begin{leancorner}
+التعريف~\R{4}~في الملف:
+\begin{english}
+\begin{Verbatim}[fontsize=\small]
+def primeError [NeZero M] x :=
+  lambdaSum d M 0 x - lambdaSum d M 1 x - x.log / φ M
+    - (logDerivMean d M 1).re
+\end{Verbatim}
+\end{english}
+أوله~\code{[NeZero M]}، وهذا يقول فقط إن~$M$~ليس صفراً. وآخره~\code{(logDerivMean d M 1).re}~هو العدد الثابت، والمبرهنة~\code{re_logDerivMean_one}~\R{7}~تحسبه في حالة المقياس واحد. في برهانها دالة تسميها لين~\code{riemannZeta₁}، وهي~$\zeta(s)$~مضروبة في الفرق بين~$s$~والواحد، أي دالة إل «الكاملة» للمميز الرئيسي بالمقياس واحد. قرب الواحد تبدأ هكذا:
+\[
+(s-1)\zeta(s) = 1 + \gamma(s-1) + \cdots
+\]
+ومشتقتها اللوغاريتمية عند الواحد إذن~$\gamma$~نفسها، فمن هنا ثابت أويلر في~$\ell$.
+\end{leancorner}
+
+\srcnote{أبوستول: الفقرة~\mbox{\LR{\en{2.3}}}~في الصفحة~25~منه، والمبرهنة~\mbox{\LR{\en{3.2}}}~في الصفحة~55~منه، والمبرهنة~\mbox{\LR{\en{4.9}}}~في الصفحة~88~منه، والمبرهنة~\mbox{\LR{\en{7.3}}}~في الصفحة~148~منه. روبنشتاين: الفقرة الثانية، المعادلة~\mbox{\LR{\en{(2.4)}}}~في الصفحة~7~من ملفه. المخطط التفصيلي غير الرسمي: التعريف~\mbox{\LR{\en{2.9}}}~في الفقرة~\mbox{\LR{\en{2.3}}}~من الصفحة~8~منه، والتعريف~\mbox{\LR{\en{3.5}}}~في الفقرة~\mbox{\LR{\en{3.2}}}~من الصفحة~16~منه. غرانفيل: المبرهنة~\mbox{\LR{\en{30.1}}}~في الصفحة~160~من كتابه.}
+
+%======================================================================
+\section{إعادة كتابة مفيدة، وهي المبرهنة \texorpdfstring{\en{\texttt{primeError\_eq\_sum}}}{primeError\_eq\_sum} في لين}
+
+المنحدر يُكتب في البرهان بشكل ثانٍ. نضربه في عدد صحيح~$A$~لا يقل عن~$x$~ونأخذ الجزء الموجب. والجزء الموجب للعدد~$t$، ونكتبه~$t^+$، هو~$t$~نفسه إذا كان موجباً وصفر في غير ذلك. فنحصل على:
+\[
+\left(\frac{A}{k} - \frac{A}{x}\right)^+.
+\]
+إذا كان~$k$~لا يزيد على~$x$~فما بين القوسين ليس سالباً، ويبقى المنحدر مضروباً في~$A$:
+\[
+A\left(\frac1k - \frac1x\right).
+\]
+وإذا زاد~$k$~على~$x$~صار ما بين القوسين سالباً فجعله الجزء الموجب صفراً. أي أن المجموع يمكن مدّه حتى~$A$~ولا يتغير~\R{8}، فلكل~$z$~بين الصفر و~$A$:
+\[
+R_M(z) = \frac{1}{A}\sum_{\nu = 1}^{A} \lambda(\nu)\left(\frac{A}{\nu} - \frac{A}{z}\right)^+ - \frac{\log z}{\varphi(M)} - \re\,\texttt{logDerivMean}(1).
+\]
+
+\begin{example}
+مع~$z$~عشرة و~$A$~اثني عشر، ما بين القوسين عند العدد~$11$~سالب:
+\begin{align*}
+\frac{12}{11} - \frac{12}{10} &\approx 1.091 - 1.2\\
+&< 0.
+\end{align*}
+فحدّه صفر. والعدد~$12$~مثله، لأن ما بين قوسيه أصغر. العدد~$5$~بالعكس، ما بين قوسيه موجب، وبعد القسمة على~$A$~يرجع المنحدر القديم:
+\begin{align*}
+\frac{1}{12}\left(\frac{12}{5} - \frac{12}{10}\right) &= \frac{12}{12 \cdot 5} - \frac{12}{12 \cdot 10}\\
+&= \frac15 - \frac1{10}.
+\end{align*}
+\end{example}
+
+في الفصلين الثالث والثاني عشر حجة قسمة مع عدد صحيح كبير~$A$، وتخرج منها مجاميع بهذا الشكل:
+\[
+\sum_{\nu} \lambda(\nu)\left(\frac{A}{\nu} - \frac{A}{z}\right)^+.
+\]
+وبالمبرهنة~\code{primeError_eq_sum}~تُردّ إلى~$R_M$. الردّ نفسه في الملف هو المبرهنة~\code{Data.remainder_eq}~\R{20}، وبرهانها يستعمل~\code{primeError_eq_sum}~مرتين و~\code{re_logDerivMean_one}~مرة واحدة. وعدّ التطوير الأصلي~\code{ASK}~مكتوب بصيغة الجزء الموجب نفسها.
+
+\srcnote{المخطط التفصيلي غير الرسمي: التعريف~\mbox{\LR{\en{3.4}}}~في الفقرة~\mbox{\LR{\en{3.2}}}~من الصفحة~15~منه.}
+
+%======================================================================
+\section{أين تدخل الأصفار}
+
+الأقسام الثمانية الأولى كلها عن الأعداد الأولية، وهذا القسم يربطها بدوال إل. هو أصعب قسم في الفصل، وفيه خمس خطوات قصيرة. الخطوات بصورتها الكلاسيكية في الفصول السادس والسابع والحادي عشر من كتاب أبوستول، واستعمال البرهان لها في مخطط روبنشتاين.
+
+\textbf{الخطوة الأولى: مميز واحد في كل مرة.}~ليكن~$\xi$~مميز ديريكليه بالمقياس~$M$، كما في الفصل صفر. صيغة القسم الأول لها نسخة ملويّة بالمميز~$\xi$، وهي صحيحة حين يزيد الجزء الحقيقي من~$s$~على واحد:
+\[
+\sum_{n \ge 1} \frac{\xi(n)\Lambda(n)}{n^s} = -\frac{L'(s, \xi)}{L(s, \xi)}.
+\]
+مع المميز الممل تكون~$L(s,\xi)$~غير منتهية عند الواحد، أي أن لها قطباً هناك، ولهذا تضربها لين قبل أي شيء في:
+\[
+s - 1.
+\]
+والناتج في لين اسمه~\code{entireL}~وبعده~$\xi$، وكلمة~\code{entire}~في الاسم معناها أن الدالة صارت بلا قطب. أما المميزات الأخرى فليس لها قطب عند الواحد أصلاً، فلا تُضرب في شيء وتبقى~\code{entireL}~معها~$L(s,\xi)$~نفسها~\R{16}. نكتبها~$\tilde L$~اختصاراً، فتصير الصيغة:
+\[
+\sum_{n \ge 1} \frac{\xi(n)\Lambda(n)}{n^s} = \frac{[\xi = 1]}{s - 1} - \frac{\tilde L'(s,\xi)}{\tilde L(s,\xi)}.
+\]
+القوس في الكسر الأول واحد إذا كان~$\xi$~المميز الممل وصفر مع غيره. هذا الشكل الثاني هو الذي تبرهنه لين، في المبرهنة~\code{LSeriesHasSum_mul_vonMangoldt}~\R{19}~من ملفات المشروع.
+
+\textbf{الخطوة الثانية: اللَّيّ برمز ليجندر.}~في هذه الخطوة نأخذ قيمة~$\xi$~عند~$n$~ونضربها في رمز ليجندر للعدد~$n$~على~$d$، أي ننظر إلى الدالة:
+\[
+n \mapsto \xi(n)\,(n/d).
+\]
+هذه الدالة مميز ديريكليه هي أيضاً، ومقياسها~$Md$~لأن رمز ليجندر يتكرر كل~$d$~والمميز~$\xi$~يتكرر كل~$M$. اسمها في لين~\code{quadTwist}~وبعده~$\xi$~و~$d$، وكلمة~\code{quad}~فيه من أن رمز ليجندر مميز تربيعي. المبرهنة~\code{quadTwist_apply}~\R{15}~تثبت أن قيمتها عند~$n$~هي حاصل الضرب المكتوب فوق، والمبرهنة~\code{quadTwist_ne_one}~\R{15}~تثبت أنها ليست المميز الممل إذا كان~$d$~عدداً أولياً فردياً لا يقسم~$M$.
+
+\textbf{الخطوة الثالثة: المتوسط يلتقط الصنف.}~نأخذ لكل مميز~$\xi$~بالمقياس~$M$~قيمته~$\xi(n)$~ثم نحسب متوسط هذه القيم. المتوسط واحد إذا كان~$n$~في صنف الواحد بالمقياس~$M$، وصفر لأي~$n$~آخر. هذه المبرهنة~\mbox{\LR{\en{6.16}}}~عند أبوستول في كتابه.
+
+\begin{example}
+بالمقياس أربعة مميزان فقط. الممل~$\chi_0$~قيمته واحد على الأعداد الفردية وصفر على الزوجية، والثاني هو~$\chi$~من الفصل صفر. هذا متوسطهما عند ثلاثة أعداد.
+
+عند العدد خمسة:
+\[
+\frac{\chi_0(5) + \chi(5)}{2} = \frac{1 + 1}{2} = 1.
+\]
+وعند العدد ثلاثة:
+\[
+\frac{\chi_0(3) + \chi(3)}{2} = \frac{1 + (-1)}{2} = 0.
+\]
+وعند العدد اثنين:
+\[
+\frac{\chi_0(2) + \chi(2)}{2} = \frac{0 + 0}{2} = 0.
+\]
+خرج واحد عند الخمسة فقط، وهي الوحيدة من الثلاثة التي باقيها على أربعة واحد.
+\end{example}
+
+دافنبورت يكتبها لصنف الواحد كما نحتاج إليها: مجموع~$\xi(n)$~على كل مميزات المقياس~$M$~يساوي~$\varphi(M)$~إذا كان باقي~$n$~واحداً وصفراً إذا لم يكن. والقسمة على~$\varphi(M)$~تعطي متوسطنا.
+
+وعند لومباردو برهان قصير لأصل هذه الخطوة. المميز غير ممل، و~$S$~مجموع قيمه على كل البواقي، و~$a$~باقٍ قيمة المميز عنده ليست واحداً. نضرب كل حد من~$S$~في القيمة عند~$a$، وهذا لا يفعل إلا تبديل أماكن الحدود، فالناتج~$S$~نفسه. والعدد الذي لا يتغير حين يُضرب في شيء ليس واحداً هو الصفر، فالمجموع~$S$~صفر. وهذا المتوسط عند لومباردو هو أيضاً تحويل فورييه على البواقي.
+
+\begin{background}
+علاقات التعامد لمميزات ديريكليه تعود إلى ديريكليه سنة~1837، وانظر كتاب أبوستول في المبرهنة~\mbox{\LR{\en{6.16}}}~في الصفحة~140~من الكتاب، والصيغة العامة للزمر في المبرهنة~\mbox{\LR{\en{6.12}}}~في الصفحة~137~من الكتاب، واستعمالها لعزل صنف بواقي واحد في الفصل السابع من الكتاب في الصفحات~\mbox{\LR{\en{146–156}}}~من الكتاب. وهذا ليس جزءاً من برهان لين الصوري، ولذلك لا يُذكر له مرجع في لين.
+\end{background}
+
+\textbf{الخطوة الرابعة: نجمع كل شيء.}~نريد الآن مجموع~$\lambda(n)$~على~$n^s$، و~$\lambda$~هو وزن القسم الخامس. قيمته عند~$n$~في صنف الواحد بالمقياس~$M$~هي:
+\[
+\lambda(n) = \Lambda(n)\bigl(1 - (n/d)\bigr).
+\]
+وهو صفر خارج هذا الصنف، فنحتاج إلى الخطوة الثالثة لنلتقط الصنف. بعدها يبقى مجموعان، أحدهما فيه~$\Lambda$~مع~$\xi$~والآخر فيه~$\Lambda$~مع المميز الملويّ، والخطوة الأولى تعطي كلاً منهما. النتيجة، حين يزيد الجزء الحقيقي من~$s$~على واحد:
+\[
+\sum_{n \ge 1} \frac{\lambda(n)}{n^s} = \frac{1}{\varphi(M)} \sum_{\xi \bmod M} \left( \frac{[\xi = 1]}{s-1} - \frac{\tilde L'}{\tilde L}(s, \xi) + \frac{\tilde L'}{\tilde L}\bigl(s, \xi\cdot(\tfrac{\cdot}{d})\bigr) \right).
+\]
+لنأخذ المقياس أربعة كما في الخطوة الثالثة. له مميزان هما~$\chi_0$~و~$\chi$، فالمجموع على~$\xi$~فيه حدّان فقط. مع~$\chi_0$~يظهر الكسر الذي فيه القطب ومعه مشتقتان لوغاريتميتان، ومع~$\chi$~مشتقتان أخريان دون الكسر، لأن بسطه صار صفراً. أي أن في القوس كله قطباً واحداً وأربع مشتقات، اثنتان منها ملويّتان. والإشارة الموجبة أمام الملويّتين سببها أن رمز ليجندر في~$\lambda$~مسبوق بناقص، والخطوة الأولى تضع ناقصاً آخر. ولين تعطي المجموع على~$\xi$~اسماً، هو~\code{logDerivMean}~\R{3}، وتعريفه في الملف:
+\begin{english}
+\begin{Verbatim}[fontsize=\small]
+def logDerivMean [NeZero M] s :=
+  (∑ ξ, (logDeriv (entireL (quadTwist ξ d)) s - logDeriv (@entireL M _ ξ) s) - 1) / φ M
+\end{Verbatim}
+\end{english}
+فيه~\code{logDeriv}~للمميز الملويّ~\code{quadTwist}~أولاً، ثم~\code{logDeriv}~للمميز~$\xi$~مطروحة منها، ثم ناقص واحد خارج المجموع، والكل مقسوم على~$\varphi(M)$. وبالرموز:
+\[
+\texttt{logDerivMean}(s) = \frac{1}{\varphi(M)}\left( \sum_{\xi \bmod M} \left( \frac{\tilde L'}{\tilde L}\bigl(s, \xi\cdot(\tfrac{\cdot}{d})\bigr) - \frac{\tilde L'}{\tilde L}(s,\xi) \right) - 1 \right).
+\]
+وبهذه الدالة يصير مجموع الأعداد الأولية:
+\[
+\sum_{n \ge 1} \frac{\lambda(n)}{n^s} = \frac{1}{\varphi(M)(s-1)} + \frac{1}{\varphi(M)} + \texttt{logDerivMean}(s).
+\]
+والعدد الثابت في القسم السابع هو الجزء الحقيقي من~\code{logDerivMean}~عند الواحد، وهكذا يكتبه التعليق الذي فوق تعريف~$R_M$~في الملف، وهو الذي يقابله الثابت~$c_d$~في مخطط روبنشتاين.
+
+\textbf{الخطوة الخامسة: الأصفار تصير أقطاباً.}~حتى الآن لم يظهر أي صفر، وفي هذه الخطوة تدخل أصفار دوال إل إلى مجموع الأعداد الأولية، وعليها تُبنى بقية الفصل. لنفرض أن~$\tilde L(s, \xi)$~تساوي صفراً عند نقطة~$\rho$~وأن رتبة هذا الصفر~$m$، أي أن العامل الذي ينعدم عند~$\rho$~مكرر فيها~$m$~مرة. عندها تكون مشتقتها اللوغاريتمية قرب~$\rho$~قريبة من:
+\[
+\frac{\tilde L'}{\tilde L}(s) \approx \frac{m}{s - \rho}.
+\]
+ونتحقق من ذلك على دالة بسيطة فيها العامل مكرر مرتين، فصفرها عند العدد اثنين رتبته اثنان:
+\[
+f(s) = (s - 2)^2.
+\]
+نشتقها ثم نقسم المشتقة عليها:
+\begin{align*}
+\frac{f'(s)}{f(s)} &= \frac{2(s-2)}{(s-2)^2}\\
+&= \frac{2}{s-2}.
+\end{align*}
+فالرتبة اثنان ظهرت في البسط. الحقيقة العامة تبرهنها لين~\R{19}~في مبرهنة من ملفات المشروع اسمها:
+\begin{center}\code{tendsto_sub_mul_logDeriv_entireL}\end{center}
+وللدالة~$\zeta$~يبرهنها غرانفيل ولومباردو: قرب صفر رتبته~$m$~تكون المشتقة اللوغاريتمية نحو~$m$~مقسوماً على البعد عن الصفر.
+
+نرجع بهذا إلى صيغة الخطوة الرابعة. كل صفر لدالة~$L(s,\xi)$، وكل صفر لدالة ملويّة~$L(s, \xi\cdot(\cdot/d))$، يصير~\textbf{قطباً}~\enp{pole}~للدالة المولّدة لمجموع الأعداد الأولية. أصفار الدوال الملويّة تدخل بإشارة موجبة والأصفار الأخرى بإشارة سالبة، فقد يلغي بعضها بعضاً. وفي رأس الملف تعليق من سطر واحد~\R{10}~يقول: «تحويل ميلين له أقطاب عند أصفار دوال إل». وسلاسل ديريكليه وأقطابها في الفصل الحادي عشر من كتاب أبوستول.
+
+
+
+الصيغة الصريحة لريمان فيها الشيء نفسه. فون مانغولت كتبها هكذا:
+\[
+\psi(x) = x - \sum_{\rho} \frac{x^{\rho}}{\rho} - \log 2\pi - \tfrac12 \log\bigl(1 - x^{-2}\bigr)
+\]
+حين لا يكون~$x$~قوة لعدد أولي، و~$\rho$~تمرّ على الأصفار غير البديهية للدالة~$\zeta$~كلها. والصيغة بهذا الشكل هي الصيغة~\mbox{\LR{\en{(4)}}}~في الفقرة الثامنة من كتاب دافنبورت.
+
+وعند لومباردو مخطط لبرهان هذه الصيغة. يبدأ من تكامل، ثم يزيح مسار التكامل إلى اليسار، وفي كل مرة يعبر المسار قطباً يخرج من القطب حد واحد في الصيغة. فالحد~$x$~يخرج من قطب~$\zeta$~عند الواحد، والحدود التي في المجموع تخرج من الأصفار، لأن كل صفر صار قطباً كما رأينا في هذه الخطوة. وحجم الحد الذي يخرج من الصفر~$\rho$~يتبع جزءه الحقيقي~$\beta$، فهو نحو~$x^\beta$~مقسوماً على حجم~$\rho$~كما يلاحظ كونري~\enp{Conrey}، ولهذا يعطي الصفر الذي جزؤه الحقيقي أكبر خطأً أكبر في عدّ الأعداد الأولية. وبرهان لين يسير على الفكرة نفسها، لكنها فيه منعَّمة بالمنحدر من القسم السادس، وفيه دوال إل كثيرة معاً بدل~$\zeta$~وحدها.
+
+\begin{interp}
+الشرح التالي إعادة بناء من المؤلف، ولا تنص عليه شيفرة لين صراحة. فالحد الرئيسي في تعريف~\code{primeError}~هو:
+\[
+\frac{\log x}{\varphi(M)} + \re\,\texttt{logDerivMean}(1).
+\]
+وهو إسهام القطب المضاعف عند الواحد حين تُدمج الدالة المولّدة أعلاه مع المنحدر، والمنحدر يسهم بهذا العامل:
+\[
+\frac{x^{s-1}}{s(s-1)}.
+\]
+وطرحه لا يُبقي في~$R_M$~إلا إسهامات الأقطاب الأخرى التي جزؤها الحقيقي موجب، أي إسهامات أصفار دوال إل. وقد تحققت مراجعة مستقلة من اتساقه، لكن على القارئ أن يتعامل معه بالحذر المناسب.
+\end{interp}
+
+\srcnote{أبوستول: الفقرة~\mbox{\LR{\en{6.8}}}~في الصفحتين~\mbox{\LR{\en{137–138}}}~منه، والمبرهنة~\mbox{\LR{\en{6.16}}}~في الصفحة~140~منه، والفقرة~\mbox{\LR{\en{11.7}}}~في الصفحة~236~منه، والفصل الحادي عشر في الصفحات~\mbox{\LR{\en{224–248}}}~منه. روبنشتاين: الفقرتان الثانية والثالثة في الصفحات~\mbox{\LR{\en{7–10}}}~منه، والمعادلة~\mbox{\LR{\en{(2.4)}}}~في الصفحة~7~منه. دافنبورت: الفقرة الرابعة، الصيغة~\mbox{\LR{\en{(3)}}}~في الصفحة~30~منه، والفقرة الثامنة، الصيغة~\mbox{\LR{\en{(4)}}}~في الصفحة~60~منه. لومباردو: الفصل الثاني في الصفحة~19~منه، والمبرهنة~\mbox{\LR{\en{2.5}}}~في الفقرة~\mbox{\LR{\en{2.1}}}~من الصفحتين~\mbox{\LR{\en{26–27}}}~منه، والقضية~\mbox{\LR{\en{6.3}}}~في الصفحة~83~منه، والمثال~\mbox{\LR{\en{6.1}}}~في الصفحة~85~منه. غرانفيل: الفقرة~\mbox{\LR{\en{18.4}}}~في الصفحة~107~منه. إيفانيتس: الفصل الخامس في الصفحة~21~منه. كونري: الصفحة~343~من مقالته.}
+
+%======================================================================
+\section{أصفار تُقرأ مباشرة، وهي المبرهنة \texorpdfstring{\en{\texttt{isPolar\_primeError}}}{isPolar\_primeError} في لين}
+
+المبرهنة الأخيرة في الملف تجعل ما في القسم التاسع دقيقاً، ولكي نكتبها نحتاج أولاً إلى طريقة تحوّل~$R_M(x)$~إلى دالة في~$s$، لأن الأقطاب تكون لدالة في~$s$~وليس لدالة في~$x$.
+
+\textbf{تغيير المتغير.}~نكتب:
+\[
+x = e^v.
+\]
+حين يكون~$x$~ألفاً يكون~$v$~نحو~$6.9$، وحين يصير~$x$~مليوناً، أي مربع الألف، يصير~$v$~نحو~$13.8$~فقط، فالتربيع في~$x$~ضرب في اثنين في~$v$. و~$v$~يبدأ من الصفر لأن~$x$~يبدأ من الواحد. والدالة التي ينظر إليها البرهان هي:
+\[
+E(v) = R_M(e^v),
+\]
+ويكوّن منها التكامل:
+\[
+\Phi(s) = \int_0^\infty E(v)\, e^{(1-s)v}\, dv.
+\]
+وإذا رجعنا إلى~$x$~صار هذا تحويل ميلين~\enp{Mellin transform}~للدالة~$R_M$:
+\[
+\Phi(s) = \int_1^\infty R_M(x)\, x^{-s}\, dx.
+\]
+هذا التكامل قد لا يتقارب إذا كان الجزء الحقيقي من~$s$~صغيراً، ولهذا تطلبه لين في التعريف الآتي فقط حين يزيد على اثنين. أما بقية المستوى فتصل إليها بالامتداد، وقد رأينا الامتداد مع~$\zeta$~في الفصل صفر. وتحويل ميلين يتكرر في كتب هذا الدليل، فهو في كل مرة الطريق من مجموع على الأعداد إلى دالة في~$s$. عند برواين وداهمن يربط دوال إل بالصيغ المعيارية، وعند روبنشتاين يُطبَّق على دالتنا~$R_M$~نفسها. وفي مذكرات ميلن~\enp{Milne}~أنه يحوّل متسلسلة قوى إلى سلسلة ديريكليه والعكس، ودارمون ودايموند وتايلور~\enp{Darmon, Diamond, Taylor}~يصفون دالة إل لصيغة معيارية بأنها في جوهرها تحويل ميلين لها. ودالة غاما نفسها تحويل ميلين للدالة~$e^{-t}$. أما ريمان فاستعمل انعكاس فورييه، وهو قريب منه، ليرجع من~$\zeta$~إلى الأعداد الأولية، وهذا يرويه إدواردز~\enp{Edwards}~في كتابه.
+
+\textbf{تغيير المتغير نفسه في برهان من كتاب.}~لومباردو في برهانه لمبرهنة الأعداد الأولية يغيّر المتغير بالطريقة نفسها، أي يجعل~$x$~الدالة الأسية للمتغير~$v$، فيصير تحويل ميلين عنده تكاملاً على الصورة:
+\[
+\int_0^\infty f(t)\,e^{-zt}\,dt,
+\]
+وأهم أداة في برهانه مبرهنة عن تكاملات من هذا النوع. فالدالتان~$E(v)$~و~$\Phi(s)$~في برهان لين من طريقة كلاسيكية معروفة ولم تُخترعا له.
+
+\textbf{الصلة بالأصفار.}~نجرّب أبسط حالة، وهي أن تكون:
+\[
+E(v) = e^{(\rho - 1)v},
+\]
+أي أن~$R(x)$~قوة واحدة هي~$x^{\rho - 1}$~ولا شيء معها. فإذا كان الجزء الحقيقي من~$s$~أكبر من الجزء الحقيقي من~$\rho$~خرج:
+\begin{align*}
+\Phi(s) &= \int_0^\infty e^{(\rho - 1)v}\,e^{(1-s)v}\,dv\\
+&= \int_0^\infty e^{(\rho - s)v}\,dv && \text{\RL{[بقاعدة القوى، نجمع الأسّين]}}\\
+&= \frac{1}{s - \rho}. && \text{\RL{[هنا يُستعمل الشرط]}}
+\end{align*}
+التكامل في السطر الثاني منتهٍ فقط إذا كان الأس يصغر مع~$v$، أي إذا كان الجزء الحقيقي من~$\rho$~أصغر من الجزء الحقيقي من~$s$، وهذا هو الشرط الذي وضعناه. والناتج له قطب عند~$\rho$~نفسها، فالقطعة~$x^{\rho-1}$~داخل~$R(x)$~تظهر قطباً للدالة~$\Phi$~عند~$\rho$. وكلما كان الجزء الحقيقي من~$\rho$~أكبر كانت القطعة أكبر، ولهذا نتوقع من حدّ مثل:
+\[
+R(x) \le x^{\beta - 1}
+\]
+أن يمنع كل الأقطاب التي على يمين~$\beta$. هذه فكرة لانداو، وهي المبرهنة~\mbox{\LR{\en{11.13}}}~عند أبوستول، وبرهانها في الفصل الثاني وليس هنا. وأبسط صورة لها في برهان غرانفيل لمبرهنته~\mbox{\LR{\en{30.1}}}: إذا كان عدّ ملويّ للأعداد الأولية لا ينمو أسرع من~$\sqrt t$~تقريباً فتكامل ميلين له يتقارب كلما زاد الجزء الحقيقي من~$s$~على نصف، فلا أصفار للدالة~$L(s,\chi)$~هناك.
+
+\textbf{ماذا تعني كلمة «قطبي» في لين.}~كل ما سبق موضوع في لين في تعريف واحد اسمه~\code{IsPolar}~\R{18}، ويُكتب بعده~$E$~ثم~$r$. وفيه أربعة شروط:
+\begin{enumerate}[itemsep=8pt]
+\item الدالة~$E$~قابلة للقياس، وهي لا تكبر بسرعة كبيرة. فلثابت ما~$C$~ولكل~$v$~من الصفر فما فوق يكون:
+\[
+|E(v)| \le C e^v.
+\]
+\item توجد دالة~$\Phi$~ميرومورفية على المستوى كله، تساوي التكامل التالي حين يكون الجزء الحقيقي من~$s$~أكبر من اثنين:
+\[
+\Phi(s) = \int_0^\infty E(v)\,e^{(1-s)v}\,dv.
+\]
+\item حاصل الضرب التالي تحليلي على الخط الذي جزؤه الحقيقي واحد وعلى يمينه كله:
+\[
+(s - 1)\Phi(s).
+\]
+\item وعند كل نقطة~$\rho$~جزؤها الحقيقي موجب يكون للدالة~$\Phi$~قطب بسيط على الأكثر، وراسبه~\enp{residue}~هناك يساوي العدد~$r(\rho)$~المعطى.
+\end{enumerate}
+
+\textbf{المبرهنة.}~المبرهنة~\code{isPolar_primeError}~\R{9}~تفترض أن باقي~$d$~سبعة بالمقياس ثمانية وأن~$d$~لا يقسم~$M$، وتستنتج أن الدالة~$v \mapsto R_M(e^v)$~قطبية وأن راسبها هو:
+\[
+r(s) = \frac{1}{\varphi(M)\, s(1-s)} \sum_{\xi \bmod M} \Big( \operatorname{ord}_s \tilde L(\cdot, \xi) - \operatorname{ord}_s \tilde L\bigl(\cdot, \xi\cdot(\tfrac{\cdot}{d})\bigr) \Big).
+\]
+الرمز~$\operatorname{ord}_s$~هو رتبة الصفر عند~$s$، وهو صفر إذا لم يكن عند~$s$~صفر. فصفر الدالة~$L(s,\xi)$~يدخل في الراسب بعدد موجب، وصفر الدالة الملويّة يدخل بعدد سالب. هذه الإشارات عكس ما في القسم التاسع، والسبب أن القسم التاسع كان عن الدالة المولّدة لمجموع الأعداد الأولية وهذا راسب الخطأ~$R_M$، ولين تكتبه بهذه الصورة. والعامل الذي في أول الصيغة يأتي من المنحدر:
+\[
+\frac{1}{s(1-s)}.
+\]
+وهذا الراسب يقابل الراسب في القضية~\mbox{\LR{\en{3.1}}}~عند روبنشتاين.
+
+\begin{example}
+نأخذ~$M$~واحداً ونفترض أن الدالة الملويّة~$L(s, (\cdot/7))$~لها صفر بسيط عند النقطة~$0.8$~في الشريط الحرج. هذا افتراض للحساب فقط. الراسب هناك:
+\begin{align*}
+r(0.8) &= \frac{0 - 1}{1 \cdot 0.8 \cdot (1 - 0.8)}\\
+&= \frac{-1}{0.16}\\
+&= -6.25.
+\end{align*}
+فتكون في~$R_1(x)$~قطعة أسها ناقص~$0.2$، وهو أكبر من ناقص نصف الذي يسمح به البرهان:
+\[
+-6.25\,x^{-0.2}.
+\]
+\end{example}
+
+\begin{leancorner}
+نص المبرهنة~\R{9}~في الملف:
+\begin{english}
+\begin{Verbatim}[fontsize=\footnotesize]
+lemma isPolar_primeError (hd : d % 8 = 7) (h : M.Coprime d) :
+  IsPolar (primeError d M ·.exp) fun s ↦
+    (∑ ξ, (analyticOrderNatAt (@entireL M _ ξ) s
+           - analyticOrderNatAt (entireL (quadTwist ξ d)) s : ℂ)) / φ M / (s * (1 - s))
+\end{Verbatim}
+\end{english}
+والاسم~\code{analyticOrderNatAt}~هو رتبة الصفر. في الأسطر~\mbox{\LR{\en{72–111}}}~يختار البرهان الثابت:
+\[
+C = |\kappa| +~5,~\qquad\text{\RL{حيث}}\qquad \kappa = \re\,\texttt{logDerivMean}(1),
+\]
+ويختار الامتداد:
+\[
+\Phi(s) = \frac{\texttt{logDerivMean}(s)/s - \kappa}{s - 1}.
+\]
+ثم يتحقق من الشروط الأربعة واحداً واحداً. التكامل يحسبه بتحويل لابلاس~\enp{Laplace transform}~لقوة، أي بالمبرهنة~\code{laplace_pow}~\R{19}، ومعها صيغة سلسلة إل من القسم التاسع~\code{LSeriesHasSum_mul_vonMangoldt}~في الملف نفسه. والرواسب يأخذها من المبرهنة~\code{tendsto_sub_mul_logDeriv_entireL}~التي رأيناها في الخطوة الخامسة، وهي في الملف نفسه أيضاً.
+
+وعند الواحد لا يوجد قطب. الشرط الرابع يطلب هناك الراسب~$r(1)$، وصيغة~$r$~تقسم على عامل يصير صفراً عند الواحد:
+\[
+1 - s.
+\] ولين تجعل ناتج القسمة على الصفر صفراً، وهي القيمة المهمَلة التي رأيناها في الفصل صفر، فيخرج~$r(1)$~صفراً، ومع الشرط الثالث لا يبقى قطب عند الواحد. والتعليق في السطرين~\mbox{\LR{\en{32–33}}}~\R{18}~يقول هذا بالكلمات.
+
+وفي إحدى خطواته يستعمل البرهان أن الدالة حقيقية عند الأعداد الحقيقية الأكبر من اثنين «ومن ثمّ عند الواحد» كما يقول التعليق في السطر~77، وبذلك يأخذ العدد الثابت قيمته الصحيحة عند الواحد.
+
+وشرط أن باقي~$d$~سبعة بالمقياس ثمانية يُستعمل هنا، بقدر ما نقرأ البرهان، فقط لمعرفة أن~$d$~ليس اثنين، وهذا ما تحتاجه~\code{quadTwist_ne_one}. الشرط نفسه يهمّ أكثر في الفصول اللاحقة.
+\end{leancorner}
+
+\textbf{أين تُستعمل المبرهنة.}~تُستعمل في موضعين~\R{20}~وكلاهما في فصول لاحقة. في الفصل الثاني تجمعها المبرهنة~\code{entireL_ne_zero_of_primeError_le}~مع مبرهنة لانداو، فيخرج من حدّ من جهة واحدة على~$R_M$~أن لا أصفار على يمين~$\beta$. ثم تعود في الفصلين الثالث والثاني عشر داخل المبرهنة~\code{eventually_primeError_le_rpow}، وهناك تُستعمل لاختيار مقياس ثانٍ جيد~$x_1$.
+
+\srcnote{برواين وداهمن: الفقرة~\mbox{\LR{\en{6.1}}}~في الصفحتين~\mbox{\LR{\en{85–86}}}~من ملفهما. روبنشتاين: الفقرة الثالثة، المعادلة~\mbox{\LR{\en{(3.2)}}}~والقضية~\mbox{\LR{\en{3.1}}}~في الصفحة~9~من ملفه. ميلن: الفقرة التاسعة في الصفحتين~\mbox{\LR{\en{96–97}}}~من مذكراته. دارمون ودايموند وتايلور: الفقرة~\mbox{\LR{\en{1.4}}}~في الصفحة~33~منه. لومباردو: الملاحظة~\mbox{\LR{\en{1.1}}}~في الصفحة~4~منه، والمبرهنة~\mbox{\LR{\en{2.3}}}~في الصفحة~20~منه، والمعادلة~\mbox{\LR{\en{(2.7)}}}~في الصفحة~23~منه. إدواردز: الفقرة~\mbox{\LR{\en{1.12}}}~في الصفحة~23~منه. أبوستول: المبرهنة~\mbox{\LR{\en{11.13}}}~في الصفحة~237~منه. غرانفيل: الفقرة~\mbox{\LR{\en{30.1}}}~في الصفحة~159~من كتابه.}
+
+%======================================================================
+\clearpage
+\section{اختبر نفسك}
+
+ينبغي أن تفهم الآن ما يلي:
+\begin{itemize}[itemsep=6pt,topsep=4pt]
+\item ما الدالة~$\Lambda(n)$~ولماذا يساوي مجموعها على قواسم~$n$~لوغاريتم~$n$~نفسه؛
+\item ما رمز ليجندر~$(n/d)$~وكيف يحدد الأعداد الأولية المنشطرة والخاملة؛
+\item لماذا يعدّ الوزن~$\lambda(\nu)$~الأعداد الخاملة مرتين ولا يعدّ المنشطرة أبداً، ولماذا لا يكون سالباً؛
+\item ما الخطأ المتبقي~$R_M(x)$~وهو المجموع الموزون المنعَّم مطروحاً منه حجمه المتوقع وعدد ثابت؛
+\item كيف يحوّل المتوسط على المميزات مجموع الأعداد الأولية إلى مشتقات لوغاريتمية لدوال إل فتصير الأصفار أقطاباً؛
+\item لماذا تعني القطعة~$x^{\rho - 1}$~في~$R(x)$~وجود قطب عند~$\rho$~نفسها.
+\end{itemize}
+
+والآن جرّب هذه الأسئلة الأربعة، وستجد الإجابات في الصفحة التالية.
+
+\begin{enumerate}[itemsep=14pt]
+\Needspace{9\baselineskip}\item إذا كان $d$ سبعة و $M$ واحداً فما قيمة $\lambda(5)$ في هذه الحالة؟\\[4pt]
+\LP{}أ\RP{} قيمته صفر.\\
+\LP{}ب\RP{} قيمته $\log 5$ مرة واحدة.\\
+\LP{}ج\RP{} قيمته $2\log 5$ أي ضعف اللوغاريتم.\\
+\LP{}د\RP{} قيمته خمسة.
+\Needspace{9\baselineskip}\item إذا كان $d$ سبعة و $M$ واحداً فما قيمة $\lambda(9)$ في هذه الحالة؟\\[4pt]
+\LP{}أ\RP{} قيمته صفر.\\
+\LP{}ب\RP{} قيمته $\log 3$ مرة واحدة.\\
+\LP{}ج\RP{} قيمته $2\log 3$ أي ضعف اللوغاريتم.\\
+\LP{}د\RP{} قيمته لوغاريتم تسعة.
+\Needspace{9\baselineskip}\item ما الخطأ المتبقي $R_M(x)$ وهو \code{primeError} في لين؟\\[4pt]
+\LP{}أ\RP{} هو عدد الأعداد الأولية التي لا تزيد على $x$ بلا أوزان.\\
+\LP{}ب\RP{} هو المجموع الموزون المنعَّم مطروحاً منه حجمه المتوقع وعدد ثابت.\\
+\LP{}ج\RP{} هو مقدار سالب في كل الأحوال.\\
+\LP{}د\RP{} هو مسلَّمة من مسلَّمات البرهان.
+\Needspace{18\baselineskip}\item إذا احتوى~$R(x)$~على قطعة~$x^{\rho - 1}$~فماذا يحدث عند~$\rho$~لهذه الدالة من القسم العاشر؟
+\[
+\Phi(s) = \int_0^\infty R(e^v)\,e^{(1-s)v}\,dv
+\]
+\LP{}أ\RP{} يكون لها صفر عند تلك النقطة.\\
+\LP{}ب\RP{} يكون لها قطب عند تلك النقطة.\\
+\LP{}ج\RP{} لا يحدث لها شيء خاص هناك.\\
+\LP{}د\RP{} يكون لها قطب، لكن عند الواحد وحده.
+\end{enumerate}
+
+%======================================================================
+\clearpage
+\section*{الإجابات}
+\begin{enumerate}[itemsep=14pt]
+\item الإجابة \LP{}ج\RP{}، لأن العدد~$5$~ليس مربعاً بالمقياس سبعة، فالمربعات هي~$1$~و~$2$~و~$4$~فقط. إذن العدد~$5$~خامل، ووزنه:
+\begin{align*}
+\lambda(5) &= \log 5 \cdot \bigl(1 - (-1)\bigr)\\
+&= 2\log 5.
+\end{align*}
+\item الإجابة \LP{}أ\RP{}. فالرمز أولاً:
+\begin{align*}
+(9/7) &= (3/7)^2\\
+&= 1.
+\end{align*}
+ولذلك يكون الوزن:
+\begin{align*}
+\lambda(9) &= \log 3 \cdot (1 - 1)\\
+&= 0.
+\end{align*}
+\item الإجابة \LP{}ب\RP{}، وانظر القسم السابع.
+\item الإجابة \LP{}ب\RP{}، وانظر الحساب في القسم العاشر:
+\[
+\int_0^\infty e^{(\rho - s)v}\,dv = \frac{1}{s - \rho}.
+\]
+\end{enumerate}
+
+\clearpage
+\section*{المراجع}
+الجدول التالي مكتوب من اليسار إلى اليمين، والمسارات التي تبدأ بالمقطع~\lean{src/}~موجودة داخل المجلد~\lean{grh-compact/}~في المستودع عند الإيداع~\lean{72fead1}، ومسارات ماثليب داخل المجلد~\lean{Mathlib/}~عند الإيداع~\lean{56a0058}~من مستودع ماثليب.
+
+\begin{english}\enreg
+{\small
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{6.6cm}@{}}
+\toprule
+Tag & Lean name & File and line\\\midrule
+\endhead
+R1 & \lean{lambdaClass} & \lean{src/New/Endgame/PrimeError.lean}, line 25 (comment 23–24)\\
+R2 & \lean{lambdaSum} & same file, line 29 (comment 27–28)\\
+R3 & \lean{logDerivMean} & same file, line 33 (comment 31–32)\\
+R4 & \lean{primeError} & same file, line 38 (comment 36–37)\\
+R5 & \lean{lambdaClass_nonneg_and_abs_le} & same file, line 41\\
+R6 & \lean{abs_lambdaSum_exp_le} & same file, line 45\\
+R7 & \lean{re_logDerivMean_one} & same file, line 52 (comment 50–51)\\
+R8 & \lean{primeError_eq_sum} & same file, line 60 (comment 58–59)\\
+R9 & \lean{isPolar_primeError} & same file, line 69 (comment 66–68); proof lines 72–111\\
+R10 & file header (what the file is for) & same file, lines 3–14\\
+R11 & \lean{ArithmeticFunction.vonMangoldt}; \lean{vonMangoldt_nonneg}; \lean{vonMangoldt_apply_prime}; \lean{vonMangoldt_sum} & Mathlib \lean{NumberTheory/ArithmeticFunction/VonMangoldt.lean}, lines 66, 81, 90, 103\\
+R12 & \lean{ArithmeticFunction.vonMangoldt.residueClass} & Mathlib \lean{NumberTheory/LSeries/PrimesInAP.lean}, line 88\\
+R13 & \lean{chiK}; \lean{chiK_eq_legendreSym} & \lean{src/Lib/General/NumberTheory/QuadField.lean}, lines 20, 22 (comment 18–19)\\
+R14 & \lean{legendreSym}; \lean{legendreSym.eq_pow}; \lean{legendreSym.mul} & Mathlib \lean{NumberTheory/LegendreSymbol/Basic.lean}, lines 109, 116, 154\\
+R15 & \lean{quadTwist}; \lean{quadTwist_apply}; \lean{quadTwist_ne_one} & \lean{src/Lib/General/NumberTheory/QuadField.lean}, line 26; \lean{src/Lib/Analytic/Landau/PolarLandau.lean}, lines 20, 26\\
+R16 & \lean{entireL} & \lean{src/Lib/General/NumberTheory/QuadField.lean}, line 31\\
+R17 & \lean{chowlaSelbergConst} & \lean{src/Lib/General/NumberTheory/QuadField.lean}, line 35\\
+R18 & \lean{IsPolar} & \lean{src/Lib/Analytic/Landau/PolarLandau.lean}, line 34 (comment 31–33)\\
+R19 & \lean{laplace_pow}; \lean{LSeriesHasSum_mul_vonMangoldt}; \lean{tendsto_sub_mul_logDeriv_entireL} & \lean{src/Lib/Analytic/Landau/PolarLandau.lean}, lines 47, 58, 64\\
+R20 & users of this file: \lean{entireL_ne_zero_of_primeError_le}; \lean{eventually_primeError_le_rpow}; \lean{Data.remainder_eq} & \lean{src/New/Endgame/OneSidedCriterion.lean}, line 28; \lean{src/New/Main.lean}, line 149; \lean{src/New/Endgame/ShortAndEnough.lean}, line 86\\\bottomrule
+\end{longtable}
+\par}
+\end{english}
+
+الأعداد في جدولي القسمين السابع والعاشر حسبناها ببرنامج قصير بلغة بايثون~\enp{Python}~وليس بلغة لين.
+
+\subsection*{شكر وتقدير}
+{\small
+كُتب نصّ هذا الدليل بمساعدة~\en{Claude}~من شركة~\en{Anthropic}، بتوجيه~\en{Ali F. Witwit}~وتحريره ومراجعته. وقد رُوجعت الرياضيات والأرقام وأسماء لين على شيفرة البرهان وعلى الكتب المذكورة.
+
+والبرهان الذي يشرحه من عمل ليفنت ألبوغه~\enp{Levent Alpöge}~مع كلود، والنسخة المختصرة في لين من عمل لوك سيرناو~\enp{Luke Sernau}~مع زملائه في شركة أنثروبيك ومع كلود، والمخطط الذي نتبعه من عمل مايكل روبنشتاين~\enp{Michael Rubinstein}.
+
+يتبع هذا الدليل النسخة المختصرة من برهان لين في المجلد~\lean{grh-compact/}~من المستودع~\lean{github.com/lsernau/grh-lean}~عند الإيداع~\lean{72fead1}، وهي تُبنى بلغة لين في الإصدار~\mbox{\LR{\en{v4.35.0}}}~وبمكتبة ماثليب عند الإيداع~\lean{56a0058}~من مستودعها، والرقمان الكاملان للإيداعين هما:
+\par
+\begin{english}\enreg\footnotesize\noindent
+grh-lean: \texttt{72fead102f663d5c7a407964a13dc0cf9d977207}\\
+Mathlib: \texttt{56a005855ea17e0b0958f73ec801ae140b0a1679}\par
+\end{english}
+
+من وجد خطأً في هذا الدليل يمكنه أن يكتب عنه بلاغاً~\enp{issue}~في موقع غيت هب على العنوان الآتي:
+\par
+\begin{english}\enreg\footnotesize\noindent
+\texttt{\journeyissues}\par
+\end{english}
+
+\Needspace{8\baselineskip}
+الكتب التي استعملناها في هذا الفصل من رفّ مراجعنا:
+\begin{itemize}[itemsep=4pt,topsep=4pt]
+\item كتاب أبوستول~\enp{T.~M.~Apostol, \emph{Introduction to Analytic Number Theory}, Springer}~في نظرية الأعداد التحليلية؛
+\item كتاب كوكس~\enp{D.~A.~Cox, \emph{Primes of the Form $x^2+ny^2$}, Wiley}~في الأعداد الأولية؛
+\item مذكرات برواين وداهمن~\enp{P.~Bruin and S.~Dahmen, \emph{Modular Forms}}~في الصيغ المعيارية؛
+\item كتاب دافنبورت~\enp{H.~Davenport, \emph{Multiplicative Number Theory}}~في نظرية الأعداد الضربية؛
+\item كتاب غرانفيل~\enp{A.~Granville, \emph{Analytic Number Theory Revealed}}~في نظرية الأعداد التحليلية؛
+\item كتاب إيفانيتس~\enp{H.~Iwaniec, \emph{Lectures on the Riemann Zeta Function}, AMS}~في محاضراته؛
+\item كتاب إيفيتش~\enp{A.~Ivić, \emph{The Riemann Zeta-Function}, Wiley}~عن دالة زيتا؛
+\item كتاب تيتشمارش~\enp{E.~C.~Titchmarsh, \emph{The Theory of the Riemann Zeta-Function}}~عن دالة زيتا؛
+\item كتاب إدواردز~\enp{H.~M.~Edwards, \emph{Riemann's Zeta Function}}~عن دالة زيتا؛
+\item كتاب لومباردو~\enp{D.~Lombardo, \emph{L-Functions: An Elementary Introduction}, Springer}~عن دوال إل؛
+\item مقالة كونري~\enp{J.~B.~Conrey, ``The Riemann Hypothesis'', \emph{Notices of the AMS}, 2003}~عن فرضية ريمان؛
+\item كتاب مونتغمري~\enp{H.~L.~Montgomery, \emph{Ten Lectures}, AMS}~في عشر محاضرات؛
+\item مذكرات ميلن~\enp{J.~S.~Milne, \emph{Modular Functions and Modular Forms}, course notes}~في الصيغ المعيارية؛
+\item كتاب دارمون ودايموند وتايلور~\enp{H.~Darmon, F.~Diamond, R.~Taylor}~عن مبرهنة فيرما الأخيرة؛
+\item مخطط روبنشتاين~\enp{M.~Rubinstein, outline of the Alpöge–Claude proof}~للبرهان؛
+\item مخطط تفصيلي غير رسمي، في مسودة مؤرخة~24~نوفمبر~2026، لتطوير لين الأصلي.
+\end{itemize}
+والفصول والصفحات بالتفصيل في القائمة التالية. وكل الشروح بكلماتنا نحن، وإذا اختلف كتاب مع شيفرة لين فإننا نتبع شيفرة لين. والمخطط التفصيلي غير الرسمي يصف تطوير لين الأصلي، لا النسخة المختصرة التي يقرؤها هذا الفصل، فنستعمله للمقارنة فقط.
+\par}
+
+\section*{مصادر هذا الفصل}
+{\small
+أرقام الصفحات هي الأرقام المطبوعة في كل كتاب، إلا في مذكرات برواين وداهمن ومخطط روبنشتاين، فهي أرقام صفحات الملف.
+\begin{itemize}[itemsep=6pt,topsep=6pt]
+\item~\textbf{كتاب أبوستول}~في نظرية الأعداد التحليلية:
+  \begin{itemize}[itemsep=3pt,topsep=3pt]
+  \item الفقرة~\mbox{\LR{\en{2.3}}}~عن دالة أويلر في الصفحة~25~من الكتاب، والفقرة~\mbox{\LR{\en{2.8}}}~عن الدالة~$\Lambda$~والمبرهنة~\mbox{\LR{\en{2.10}}}~في الصفحة~32~من الكتاب، واستعملناها في القسمين الأول والسابع؛
+  \item المبرهنة~\mbox{\LR{\en{3.2}}}~عن ثابت أويلر في الصفحة~55~من الكتاب، واستعملناها في القسم السابع؛
+  \item الفقرة~\mbox{\LR{\en{4.2}}}~عن دالة تشيبيشيف في الصفحة~75~من الكتاب، والمبرهنة~\mbox{\LR{\en{4.9}}}~في الصفحة~88~من الكتاب، واستعملناهما في القسمين الأول والسابع؛
+  \item الفقرة~\mbox{\LR{\en{5.1}}}~عن التطابقات في الصفحة~106~من الكتاب، واستعملناها في القسم الثاني؛
+  \item الفقرة~\mbox{\LR{\en{6.8}}}~عن مميزات ديريكليه، والمبرهنة~\mbox{\LR{\en{6.12}}}~في الصفحة~137~من الكتاب، والمبرهنة~\mbox{\LR{\en{6.16}}}~في الصفحة~140~من الكتاب، واستعملناها في القسم التاسع؛
+  \item الفصل السابع عن الأعداد الأولية في المتتاليات الحسابية في الصفحات~\mbox{\LR{\en{146–156}}}~من الكتاب، والمبرهنة~\mbox{\LR{\en{7.3}}}~في الصفحة~148~من الكتاب، واستعملناه في الأقسام الثاني والسابع والتاسع؛
+  \item الفقرتان~\mbox{\LR{\en{9.1–9.2}}}~عن البواقي التربيعية ورمز ليجندر في الصفحات~\mbox{\LR{\en{178–181}}}~من الكتاب، والمبرهنتان~\mbox{\LR{\en{9.2}}}~و~\mbox{\LR{\en{9.3}}}~في الصفحة~180~من الكتاب، والفقرة~\mbox{\LR{\en{9.5}}}~عن التعاكس التربيعي في الصفحة~185~من الكتاب، واستعملناها في القسمين الثالث والرابع؛
+  \item الفقرة~\mbox{\LR{\en{11.7}}}~والمعادلة~13~في الصفحة~236~من الكتاب، والفصل الحادي عشر في الصفحات~\mbox{\LR{\en{224–248}}}~من الكتاب، ومبرهنة لانداو~\mbox{\LR{\en{11.13}}}~في الصفحة~237~من الكتاب، واستعملناها في الأقسام الأول والتاسع والعاشر.
+  \end{itemize}
+\item~\textbf{كتاب دافنبورت}: الفقرة الأولى عن خطة ديريكليه ومجموعه الموجب في الصفحتين~2~و~5، والفقرة الرابعة عن علاقة التعامد لصنف الواحد والصيغة~\mbox{\LR{\en{(3)}}}~في الصفحة~30~من الكتاب، والفقرة الخامسة عن المميزات الحقيقية البدائية في الصفحة~40~من الكتاب، والفقرة الثامنة عن الصيغة الصريحة في الصفحة~60~من الكتاب، واستعملناه في الأقسام الثاني والثالث والخامس والتاسع.
+\item~\textbf{كتاب غرانفيل}: الفقرتان~\mbox{\LR{\en{2.3–2.4}}}~عن الأوزان ودالة فون مانغولت في الصفحتين~\mbox{\LR{\en{16–17}}}~من الكتاب، والفقرة~\mbox{\LR{\en{18.4}}}~عن المشتقة اللوغاريتمية في الصفحة~107~من الكتاب، والفقرة~\mbox{\LR{\en{27.2}}}~عن المميزات الحقيقية في الصفحة~147~من الكتاب، والمبرهنة~\mbox{\LR{\en{30.1}}}~في الفقرة~\mbox{\LR{\en{30.1}}}~في الصفحتين~\mbox{\LR{\en{159–160}}}~من الكتاب، وبرهان المبرهنة~\mbox{\LR{\en{30.2}}}~في الصفحة~160~من الكتاب، واستعملناه في الأقسام الأول والثالث والخامس والسابع والتاسع والعاشر.
+\item~\textbf{كتاب إيفانيتس}: الفصل الأول والصيغتان~\mbox{\LR{\en{(1.14)–(1.15)}}}~في الصفحة~6~من الكتاب، والفصل الخامس عن مذكرة ريمان في الصفحة~21~من الكتاب، والفصل الحادي عشر عن المنطقة الخالية من الأصفار في الصفحة~41~من الكتاب، واستعملناه في الأقسام الأول والخامس والتاسع.
+\item~\textbf{كتاب إيفيتش}: الفقرة~\mbox{\LR{\en{1.1}}}~عن انعدام الأصفار على الخط الذي جزؤه الحقيقي واحد في الصفحتين~\mbox{\LR{\en{7–8}}}~من الكتاب، واستعملناه في القسم الخامس.
+\item~\textbf{كتاب تيتشمارش}: الفقرة~\mbox{\LR{\en{1.1}}}~والمعادلة~\mbox{\LR{\en{(1.1.8)}}}~في الصفحة~4~من الكتاب، واستعملناه في القسم الأول.
+\item~\textbf{كتاب إدواردز}: الفقرة~\mbox{\LR{\en{1.12}}}~عن انعكاس فورييه في الصفحة~23~من الكتاب، واستعملناه في القسم العاشر.
+\item~\textbf{كتاب لومباردو}: الملاحظة~\mbox{\LR{\en{1.1}}}~في الفقرة~\mbox{\LR{\en{1.1}}}~في الصفحة~4~من الكتاب، والفصل الثاني مع المعادلة~\mbox{\LR{\en{(2.1)}}}~في الصفحة~18~والمشتقة اللوغاريتمية في الصفحة~19~والمبرهنة~\mbox{\LR{\en{2.3}}}~في الصفحة~20~والمعادلة~\mbox{\LR{\en{(2.7)}}}~في الصفحة~23~من الكتاب، والمبرهنة~\mbox{\LR{\en{2.5}}}~ومخطط برهانها في الفقرة~\mbox{\LR{\en{2.1}}}~في الصفحتين~\mbox{\LR{\en{26–27}}}~من الكتاب، والمبرهنة~\mbox{\LR{\en{3.2}}}~في الفقرة~\mbox{\LR{\en{3.3}}}~في الصفحة~31~من الكتاب، والقضية~\mbox{\LR{\en{6.3}}}~والمثال~\mbox{\LR{\en{6.1}}}~في الفقرة~\mbox{\LR{\en{6.1}}}~في الصفحات~\mbox{\LR{\en{83–85}}}~من الكتاب، واستعملناه في الأقسام الأول والرابع والتاسع والعاشر.
+\item~\textbf{مقالة كونري}: الصيغة الصريحة في الصفحة~343~من الكتاب، واستعملناها في القسم التاسع.
+\item~\textbf{كتاب مونتغمري}~«عشر محاضرات»: الفقرة الثانية من الفصل التاسع عن وزن منعَّم في الصفحة~164~من الكتاب، واستعملناه في القسم السادس.
+\item~\textbf{كتاب كوكس}~في الأعداد الأولية: الفقرة~\mbox{\LR{\en{1.C}}}~عن رمز ليجندر والمبرهنة المساعدة~\mbox{\LR{\en{1.7}}}~وتخمينات أويلر في الصفحتين~\mbox{\LR{\en{13–14}}}~من الكتاب، والفقرة~\mbox{\LR{\en{5.B}}}~والقضية~\mbox{\LR{\en{5.16}}}~في الصفحات~\mbox{\LR{\en{98–105}}}~من الكتاب، والتمرين~\mbox{\LR{\en{5.10}}}~منه، واستعملناها في القسمين الثالث والرابع.
+\item~\textbf{مذكرات ميلن}~في الصيغ المعيارية: الفقرة التاسعة عن تحويل ميلين في الصفحتين~\mbox{\LR{\en{96–97}}}~من الكتاب، و\textbf{كتاب دارمون ودايموند وتايلور}: الفقرة~\mbox{\LR{\en{1.4}}}~في الصفحة~33~من الكتاب، واستعملناهما في القسم العاشر.
+\item~\textbf{مذكرات برواين وداهمن}~في الصيغ المعيارية: الفقرة~\mbox{\LR{\en{6.1}}}~عن تحويل ميلين في الصفحتين~\mbox{\LR{\en{85–86}}}~من الكتاب، واستعملناها في القسم العاشر.
+\item~\textbf{مخطط روبنشتاين}~للبرهان: الفقرة الثانية «مجموع على الأعداد الأولية الخاملة» مع المعادلتين~\mbox{\LR{\en{(2.3)}}}~و~\mbox{\LR{\en{(2.4)}}}~في الصفحتين~\mbox{\LR{\en{7–8}}}~من الكتاب، والفقرة الثالثة «لماذا ليس البرهان دائرياً» مع المعادلة~\mbox{\LR{\en{(3.2)}}}~والقضية~\mbox{\LR{\en{3.1}}}~في الصفحتين~\mbox{\LR{\en{9–10}}}~من الكتاب، واستعملناهما في الأقسام الخامس والسادس والسابع والتاسع والعاشر.
+\item~\textbf{المخطط التفصيلي غير الرسمي}~في مسودته المؤرخة~24~نوفمبر~2026: التعريف~\mbox{\LR{\en{2.9}}}~في الفقرة~\mbox{\LR{\en{2.3}}}~في الصفحة~8~من الكتاب، والملاحظة~\mbox{\LR{\en{2.12}}}~في الصفحة~10~من الكتاب، والتعريفان~\mbox{\LR{\en{3.4}}}~و~\mbox{\LR{\en{3.5}}}~في الفقرة~\mbox{\LR{\en{3.2}}}~في الصفحتين~\mbox{\LR{\en{15–16}}}~من الكتاب، واستعملناه في الأقسام الخامس والسادس والسابع والثامن.
+\end{itemize}
+\par}
+
+\end{document}

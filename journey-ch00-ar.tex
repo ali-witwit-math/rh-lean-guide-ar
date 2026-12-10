@@ -2,8 +2,8 @@
 % Publication data (DOI, version, date, issues address). Edit them in ONE place: the file journey-meta.tex
 % next to this file. The lines below are only the defaults used when that file is missing.
 \InputIfFileExists{journey-meta.tex}{}{}
-\providecommand{\journeydoi}{10.5281/zenodo.24896994}
-\providecommand{\journeyversion}{1.0}
+\providecommand{\journeydoi}{10.5281/zenodo.24896992}
+\providecommand{\journeyversion}{1.1}
 \providecommand{\journeydate}{ديسمبر 2026}
 \providecommand{\journeyissues}{github.com/ali-witwit-math/rh-lean-guide-ar/issues}
 \documentclass[12pt,a4paper]{article}
@@ -23,11 +23,11 @@
 % Spacing (Ali, 5 Dec): about 1.5 line spacing, more space between paragraphs,
 % generous space around every display equation.
 \usepackage{setspace}
-\setstretch{1.35}
+\setstretch{1.65}
 \makeatletter
 \newcommand{\journeydisplayskips}{%
-  \abovedisplayskip=24pt plus 4pt minus 2pt \belowdisplayskip=24pt plus 4pt minus 2pt
-  \abovedisplayshortskip=20pt plus 4pt \belowdisplayshortskip=20pt plus 4pt}
+  \abovedisplayskip=34pt plus 4pt minus 2pt \belowdisplayskip=34pt plus 4pt minus 2pt
+  \abovedisplayshortskip=30pt plus 4pt \belowdisplayshortskip=30pt plus 4pt}
 \g@addto@macro\normalsize{\journeydisplayskips}
 \g@addto@macro\small{\journeydisplayskips}
 \g@addto@macro\footnotesize{\journeydisplayskips}
@@ -66,10 +66,10 @@
 
 % Layout: 12 pt bold body, no indent, headings 14 pt bold
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{22pt plus 3pt}
+\setlength{\parskip}{32pt plus 3pt}
 \titleformat{\section}{\normalfont\fontsize{14}{20}\selectfont\bfseries}{\thesection}{0.8em}{}
 \titleformat{\subsection}{\normalfont\fontsize{14}{20}\selectfont\bfseries}{\thesubsection}{0.8em}{}
-\titlespacing*{\section}{0pt}{26pt}{6pt}
+\titlespacing*{\section}{0pt}{40pt}{12pt}
 \titlespacing*{\subsection}{0pt}{18pt}{4pt}
 
 \newcommand{\re}{\operatorname{Re}}
@@ -80,13 +80,13 @@
 \newcommand{\lean}[1]{\textenglish{\leanraw{#1}}}
 \newcommand{\R}[1]{\textsuperscript{\textenglish{[R#1]}}}   % reference tag; table at the end
 
-\newtcolorbox{leancorner}{colback=black!5,colframe=black!45,boxrule=0.5pt,
+\newtcolorbox{leancorner}{breakable,colback=black!5,colframe=black!45,boxrule=0.5pt,
   title={ركن لين، وهو اختياري ويمكنك تخطّيه في القراءة الأولى},fonttitle=\small,fontupper=\small,
   before upper={\setlength{\parskip}{13pt}}}
-\newtcolorbox{example}{breakable,colback=blue!4,colframe=blue!45!black,boxrule=0.5pt,title={مثال},fonttitle=\small}
+\newtcolorbox{example}{breakable,left=10pt,right=10pt,top=10pt,bottom=10pt,before skip=34pt,after skip=34pt,colback=blue!4,colframe=blue!45!black,boxrule=0.5pt,title={مثال},fonttitle=\small}
 \newtcolorbox{bigidea}{colback=yellow!7,colframe=black!70,boxrule=0.6pt}
-\newtcolorbox{background}{colback=black!3,colframe=teal!55!black,boxrule=0.5pt,title={خلفية},fonttitle=\small,fontupper=\small}
-\newtcolorbox{interp}{colback=black!3,colframe=violet!60!black,boxrule=0.5pt,title={تفسير المؤلف},fonttitle=\small,fontupper=\small}
+\newtcolorbox{background}{left=10pt,right=10pt,top=8pt,bottom=8pt,before skip=34pt,after skip=34pt,colback=black!3,colframe=teal!55!black,boxrule=0.5pt,title={خلفية},fonttitle=\small,fontupper=\small}
+\newtcolorbox{interp}{left=10pt,right=10pt,top=8pt,bottom=8pt,before skip=34pt,after skip=34pt,colback=black!3,colframe=violet!60!black,boxrule=0.5pt,title={تفسير المؤلف},fonttitle=\small,fontupper=\small}
 
 % "You are here" map, drawn right to left; #1 = current chapter
 \newcommand{\journeymap}[1]{%

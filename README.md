@@ -2,7 +2,7 @@
 
 دليل عربي يقرأ برهان فرضية ريمان المكتوب بلغة لين (Lean) خطوة خطوة، ويربط كل جملة رياضية باسمها في الشيفرة وبموضعها في الكتب.
 
-English: the first detailed Arabic guide to the Lean-verified proof of the Riemann Hypothesis (chapters 0 and 1 of 13), by Ali F. Witwit.
+English: the first detailed Arabic guide to the Lean-verified proof of the Riemann Hypothesis (chapters 0, 1 and 2 of 13), by Ali F. Witwit.
 
 ## المؤلف
 
@@ -10,20 +10,22 @@ English: the first detailed Arabic guide to the Lean-verified proof of the Riema
 
 معرّف المؤلف في أوركيد (ORCID) هو 0009-0001-4453-1941 لمن يريد التحقق.
 
-معرّف الدليل الرقمي (DOI) هو 10.5281/zenodo.24896994.
+معرّف الدليل الرقمي (DOI) هو 10.5281/zenodo.24896992.
 
 ## ما في هذا المستودع
 
 | الملف | محتواه |
 |---|---|
-| `journey-ch00-ar.pdf` | الفصل صفر: إلى أين نحن ذاهبون؟ وهو في 29 صفحة |
-| `journey-ch01-ar.pdf` | الفصل الأول: عدّ الأعداد الأولية التي لا تنشطر، وهو في 43 صفحة |
+| `journey-ch00-ar.pdf` | الفصل صفر: إلى أين نحن ذاهبون؟ وهو في 40 صفحة |
+| `journey-ch01-ar.pdf` | الفصل الأول: عدّ الأعداد الأولية التي لا تنشطر، وهو في 58 صفحة |
+| `journey-ch02-ar.pdf` | الفصل الثاني: من حدّ من جهة واحدة إلى نصف مستوٍ بلا أصفار، وهو في 38 صفحة |
 | `journey-ch00-ar.tex` | مصدر الفصل صفر بصيغة لاتخ |
 | `journey-ch01-ar.tex` | مصدر الفصل الأول بصيغة لاتخ |
-| `journey-meta.tex` | أربعة أسطر: رقم DOI والإصدار والتاريخ وعنوان البلاغات، ويقرؤها الفصلان معاً |
+| `journey-ch02-ar.tex` | مصدر الفصل الثاني بصيغة لاتخ |
+| `journey-meta.tex` | أربعة أسطر: رقم DOI والإصدار والتاريخ وعنوان البلاغات، وتقرؤها الفصول كلها |
 | `LICENSE` | نص الرخصة كاملاً |
 
-الدليل مخطط له ثلاثة عشر فصلاً، والمنشور هنا الفصلان الأولان فقط.
+الدليل مخطط له ثلاثة عشر فصلاً، والمنشور هنا الفصول الثلاثة الأولى فقط.
 
 ## نسخة البرهان التي يتبعها الدليل
 

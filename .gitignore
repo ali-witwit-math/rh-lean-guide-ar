@@ -1,0 +1,34 @@
+# Only the files named below belong in this repository.
+# Everything else is ignored, so fonts, books and other licensed files
+# can never be added by accident.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/journey-meta.tex
+!/journey-ch00-ar.tex
+!/journey-ch00-ar.pdf
+!/journey-ch01-ar.tex
+!/journey-ch01-ar.pdf
+!/journey-ch02-ar.tex
+!/journey-ch02-ar.pdf
+
+# Never publish these, wherever they are:
+fonts/
+Fonts/
+Books/
+books/
+*.ttf
+*.otf
+*.ttc
+*.woff
+*.woff2
+*.epub
+*.djvu
+
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
